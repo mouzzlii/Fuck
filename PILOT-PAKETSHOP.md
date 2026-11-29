@@ -12,7 +12,7 @@
 **WLAN- und Drucker-Startanleitung:** [DRUCKER-START.md](DRUCKER-START.md) – Vorbereitung für die Android-Druckdienste und den ersten Paketshop-Test.
 
 
-Stand: 24. November 2026 · Testversion 1.53 (versionCode 54) · CI-Lauf 45293985061 erfolgreich (Debug-Testpaket)
+Historischer Stand: 24. November 2026 · Version 1.53 (versionCode 54) · CI-Lauf 45293985061. Dieser Nachweis gilt nicht für v2.0; ein aktueller v2.0-Android-Build ist noch nicht nachgewiesen.
 
 ## 1. Zweck und Freigabestatus
 
