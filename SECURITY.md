@@ -8,6 +8,7 @@
 - Batch-Einträge werden vor dem Speichern auf Paketnummer, Partner, Duplikate und Größenlimits geprüft.
 - Eingehende Partneretiketten sind auf PDF/Bild begrenzt; Dateigrößen- und Signaturprüfung sind im Draft vorgesehen.
 - Android-Backup bleibt deaktiviert; keine Cloud-Synchronisierung und keine direkte Netzwerk-API der App.
+- Alte verschlüsselte Sendungsregister-/Einzelcache-Präferenzen werden bei der Umstellung nicht gelöscht oder migriert; der v2.0-Code greift nicht mehr darauf zu.
 - Google Code Scanner nutzt die Google-Play-Services-Scanneroberfläche; TRAKUNA fordert keine Kamera-Berechtigung für einen eigenen Kamera-Preview-Pfad an.
 - Externe Geschäftskundenportale werden im Browser geöffnet. TRAKUNA speichert keine Partnerpasswörter und behauptet keine automatische Formularübermittlung.
 - Der Druck läuft über Android Print Framework und installierte Druckdienste. WLAN/Bluetooth-Unterstützung hängt vom konkreten Druckdienst/Treiber ab.
