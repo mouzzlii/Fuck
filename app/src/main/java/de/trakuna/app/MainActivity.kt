@@ -220,23 +220,44 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun commitPendingLabels(partner: String) {
-        if (testMode || partner !in ParcelBatchRules.providers || labelQueueError != null) return
-        val completed = mutableListOf<PendingLabelFile>()
-        for (pending in pendingLabelFiles) {
-            val result = labelQueueStore.add(partner, pending.name, pending.file)
-            if (result.isSuccess) {
-                labelQueue = result.getOrThrow()
-                completed += pending
-            } else {
-                TrakunaDiagnostics.record(this, "label_queue_add_failed", result.exceptionOrNull())
-                printMessage = "Etikett konnte nicht sicher gespeichert werden: " + (result.exceptionOrNull()?.message ?: "Speicherfehler")
-                break
+        if (testMode || partner !in ParcelBatchRules.providers || labelQueueError != null || labelCommitInProgress) return
+        val pending = pendingLabelFiles
+        if (pending.isEmpty()) return
+        val currentQueue = labelQueue
+        labelCommitInProgress = true
+        printMessage = "Etiketten werden verschlüsselt gespeichert …"
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val loaded = labelQueueStore.load()
+                if (loaded.isFailure) {
+                    LabelCommitResult(currentQueue, 0, loaded.exceptionOrNull())
+                } else {
+                    var current = loaded.getOrThrow()
+                    var completed = 0
+                    var failure: Throwable? = null
+                    for (item in pending) {
+                        val saved = labelQueueStore.add(partner, item.name, item.file)
+                        if (saved.isSuccess) {
+                            current = saved.getOrThrow()
+                            completed++
+                        } else {
+                            failure = saved.exceptionOrNull()
+                            break
+                        }
+                    }
+                    LabelCommitResult(current, completed, failure)
+                }
             }
-        }
-        completed.forEach { it.file.delete() }
-        pendingLabelFiles = pendingLabelFiles.drop(completed.size)
-        if (pendingLabelFiles.isEmpty()) {
-            printMessage = completed.size.toString() + " Etikett(en) verschlüsselt in die Druckwarteschlange übernommen."
+            labelCommitInProgress = false
+            labelQueue = result.queue
+            pending.take(result.completed).forEach { it.file.delete() }
+            pendingLabelFiles = pending.drop(result.completed)
+            if (result.error != null) {
+                TrakunaDiagnostics.record(this@MainActivity, "label_queue_add_failed", result.error)
+                printMessage = "Etikett konnte nicht sicher gespeichert werden: " + (result.error.message ?: "Speicherfehler")
+            } else {
+                printMessage = result.completed.toString() + " Etikett(en) verschlüsselt in die Druckwarteschlange übernommen."
+            }
         }
     }
 
