@@ -604,16 +604,15 @@ fun partnerUrl(provider: String): String = when (provider) {
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider(color = Gold)
                     Text("ETIKETTENWARTESCHLANGE", fontWeight = FontWeight.SemiBold, color = Gold)
-                    if (labelImportInProgress) {
-                        Text("Etiketten werden geprüft und vorbereitet …", style = MaterialTheme.typography.bodySmall)
-                    }
                     if (labelQueueError != null) {
                         Text("Etikettenwarteschlange geschützt: " + labelQueueError + ". Dateien werden nicht überschrieben.",
                             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    } else if (labelQueue.isEmpty()) {
-                        Text("Noch keine Partneretiketten empfangen. PDF/Bild aus dem Partnerprogramm über Teilen an TRAKUNA senden.",
-                            style = MaterialTheme.typography.bodySmall)
                     } else {
+                        if (labelImportInProgress) Text("Etiketten werden geprüft und vorbereitet …", style = MaterialTheme.typography.bodySmall)
+                        if (labelQueue.isEmpty()) {
+                            Text("Noch keine Partneretiketten empfangen. PDF/Bild aus dem Partnerprogramm über Teilen an TRAKUNA senden.",
+                                style = MaterialTheme.typography.bodySmall)
+                        } else {
                         LazyColumn(Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(labelQueue, key = { it.id }) { label ->
                                 Card(shape = RoundedCornerShape(10.dp)) {
@@ -665,6 +664,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                     }
                                 }
                             }
+                        }
                         }
                     }
                     if (testMode) Text("Testmodus aktiv: Etikettenimport und echter Druck sind gesperrt. Vorhandene Warteschlangeneinträge bleiben verschlüsselt erhalten.",
