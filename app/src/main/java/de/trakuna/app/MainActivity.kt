@@ -89,10 +89,17 @@ class MainActivity : ComponentActivity() {
         labelQueue = loadedQueue.getOrDefault(emptyList())
         labelQueueError = loadedQueue.exceptionOrNull()?.message
         if (labelQueueError != null) TrakunaDiagnostics.record(this, "label_queue_load_failed")
-        // Decrypted print previews are disposable; pending partner files are restored for explicit assignment.
-        cacheDir.listFiles()?.filter { it.name.startsWith("trakuna-print-") }?.forEach { it.delete() }
+        // Encrypted queue entries persist in filesDir; only completed, unassigned PDF imports are restored from private cache.
+        cacheDir.listFiles()?.filter {
+            it.name.startsWith("trakuna-print-") ||
+                (it.name.startsWith("partner-label-") && !it.extension.equals("pdf", true))
+        }?.forEach { it.delete() }
         pendingLabelFiles = cacheDir.listFiles()
-            ?.filter { it.isFile && it.name.startsWith("partner-label-") && it.length() in 1L..MAX_LABEL_BYTES }
+            ?.filter {
+                it.isFile && it.name.startsWith("partner-label-") &&
+                    it.extension.equals("pdf", true) && it.length() in 1L..MAX_LABEL_BYTES &&
+                    hasPdfSignature(it)
+            }
             ?.take(MAX_PENDING_LABEL_FILES)
             ?.map { PendingLabelFile(it, it.name) }
             .orEmpty()
@@ -323,8 +330,13 @@ class MainActivity : ComponentActivity() {
             val page = document.startPage(PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create())
             page.canvas.drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
             document.finishPage(page)
+            val temporary = File(cacheDir, "partner-label-${UUID.randomUUID()}.part")
+            FileOutputStream(temporary).use { stream ->
+                document.writeTo(stream)
+                stream.fd.sync()
+            }
             val output = File(cacheDir, "partner-label-${UUID.randomUUID()}.pdf")
-            FileOutputStream(output).use { document.writeTo(it) }
+            require(temporary.renameTo(output)) { "Bildetikett konnte nicht sicher vorbereitet werden." }
             return output
         } finally {
             document.close()
