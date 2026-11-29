@@ -9,6 +9,7 @@ object TrakunaDiagnostics {
     private const val ROTATED_NAME = "trakuna-diagnostics.previous.log"
     private const val MAX_BYTES = 64 * 1024L
 
+    @Synchronized
     fun record(context: Context, event: String, error: Throwable? = null) {
         runCatching {
             val safeEvent = event.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.take(48).ifBlank { "unknown" }
