@@ -2,7 +2,7 @@
 
 TRAKUNA ist eine schlanke Android-Anwendung für Paketshops. Sie sammelt mehrere Pakete in einem lokalen Cache, lässt die Liste vor der Übergabe prüfen und vermittelt die Pakete gruppiert an die jeweiligen Geschäftskundenportale. Partneretiketten kommen zurück zu TRAKUNA und werden von dort an den Android-Druckdienst weitergegeben.
 
-Die Anwendung ist Teil der [W-PHONE-Technologiewelt](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/W-PHONE/ECOSYSTEM-ARCHITECTURE.md). Die originale W-Signatur und ihre Primärfarbe bleiben unverändert; die Oberfläche verwendet die abgestimmten W-PHONE-Materialakzente.
+Die Anwendung ist Teil der [W-PHONE-Technologiewelt](https://github.com/mouzzlii/KI-Arbeitsplatz/blob/main/docs/W-PHONE/ECOSYSTEM-ARCHITECTURE.md). Die originale W-Signatur bleibt unverändert. TRAKUNA nutzt die blaue W-PHONE-Technologie-/Innovationsvariante; Gold-Grün bleibt die offizielle W-Hauptvariante, Weiß die monochrome Kontrastvariante. Keine Logo-Neuzeichnung oder Recolorierung.
 
 ## Verbindlicher Ablauf
 
