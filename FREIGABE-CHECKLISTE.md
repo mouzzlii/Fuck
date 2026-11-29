@@ -20,6 +20,11 @@
 - [ ] Kein Tracking und kein Lagerbereich in der Oberfläche.
 - [ ] Produktionsfreigabe erst nach vollständiger Geräte-/Portal-/Druckabnahme.
 
+- [ ] Neuinstallation startet im Testmodus.
+- [ ] Testmodus simuliert Partnergruppen und öffnet kein Portal, kopiert keine Paketnummern und übernimmt/druckt keine echten Partneretiketten.
+- [ ] Livebetrieb erfordert sichtbaren Schalter plus ausdrückliche Warnbestätigung.
+- [ ] Wechsel zwischen Modi setzt die Listenbestätigung zurück.
+
 **Status dieser Änderung:** Code ist im Draft-Zweig angelegt; der neue Build und die neuen Tests sind noch nicht als erfolgreich nachgewiesen. Kein echter Geräte- oder Druckertest behauptet.
 
 
