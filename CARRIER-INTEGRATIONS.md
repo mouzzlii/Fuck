@@ -9,12 +9,12 @@
 | Österreichische Post | https://plc.post.at/ |
 | Hermes | https://www.myhermes.at/geschaeftskunden/uebersicht/ |
 | DPD | https://business.dpd.at/ |
-| GLS / YourGLS | https://gls-group.com/AT/de/password-reset |
+| GLS / YourGLS | https://gls-group.com/authenticate?allowed_locales=en-AT%2Cde-AT&locale=de-AT |
 | UPS / CampusShip | https://www.campusship.ups.com/ |
 | DHL Customer Portals | https://www.dhl.com/at-en/home/login.html |
 | FedEx Ship Manager | https://www.fedex.com/de-at/shipping-tools/online-shipping.html |
 
-Diese Links sind Einstiegspunkte zu den Geschäftskundenportalen, keine API-Integrationen. Sie werden im aktuellen App-Stand nach bestätigter Partnergruppe geöffnet. DHL führt zu den offiziellen DHL-Kundenportalen; FedEx führt zum Online-FedEx-Ship-Manager; GLS zur offiziellen YourGLS-/GLS-ONE-Anmeldung. <Link/>
+Diese Links sind Einstiegspunkte zu den Geschäftskundenportalen, keine API-Integrationen. Sie werden im aktuellen App-Stand nach bestätigter Partnergruppe geöffnet. DHL führt zu den offiziellen DHL-Kundenportalen; FedEx führt zum Online-FedEx-Ship-Manager; GLS öffnet den offiziellen Authentifizierungs-Einstieg mit Auswahl für YourGLS und GLS-ONE.
 
 
 
