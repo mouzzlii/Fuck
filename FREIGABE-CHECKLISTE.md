@@ -23,6 +23,10 @@
 - [ ] Neuinstallation startet im Testmodus.
 - [ ] Diagnoseprotokoll bleibt lokal/begrenzt und enthält keine Paketnummern, Namen, Portal-URLs oder Etiketteninhalte.
 - [ ] Testmodus simuliert Partnergruppen und öffnet kein Portal, kopiert keine Paketnummern und übernimmt/druckt keine echten Partneretiketten.
+- [ ] Mehrere Etikettdateien eines Partners können in einem Teilen-Vorgang übernommen werden.
+- [ ] Etiketten und Metadaten sind verschlüsselt und bleiben nach App-Neustart in der Warteschlange.
+- [ ] Druckdialog allein entfernt kein Etikett; Entfernung erfolgt erst nach ausdrücklicher Bestätigung.
+- [ ] Ein Etikett eines Partners überschreibt niemals ein anderes Etikett.
 - [ ] Livebetrieb erfordert sichtbaren Schalter plus ausdrückliche Warnbestätigung.
 - [ ] Wechsel zwischen Modi setzt die Listenbestätigung zurück.
 
