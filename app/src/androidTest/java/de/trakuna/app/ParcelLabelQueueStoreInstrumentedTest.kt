@@ -29,7 +29,7 @@ class ParcelLabelQueueStoreInstrumentedTest {
 
         val secondSource = File(context.cacheDir, "test-label-source-hermes.pdf")
         FileOutputStream(secondSource).use {
-            it.write("%PDF-1.4\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj\\n%%EOF".toByteArray(Charsets.US_ASCII))
+            it.write("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF".toByteArray(Charsets.US_ASCII))
         }
         val withSecondPartner = firstStore.add("Hermes", "Hermes-Testetikett.pdf", secondSource, secondSource.name).getOrThrow()
         assertEquals(2, withSecondPartner.size)
