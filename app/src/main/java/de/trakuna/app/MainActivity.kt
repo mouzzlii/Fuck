@@ -323,7 +323,7 @@ class MainActivity : ComponentActivity() {
             val page = document.startPage(PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create())
             page.canvas.drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
             document.finishPage(page)
-            val output = File(cacheDir, "partner-label-${System.currentTimeMillis()}.pdf")
+            val output = File(cacheDir, "partner-label-${UUID.randomUUID()}.pdf")
             FileOutputStream(output).use { document.writeTo(it) }
             return output
         } finally {
