@@ -19,6 +19,7 @@ import android.print.PrintManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,6 +46,10 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.UUID
+import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val Forest = Color(0xFF0B3D24)
 private val Gold = Color(0xFFD6A53A)
@@ -59,6 +64,8 @@ private const val MAX_PENDING_LABEL_FILES = 20
 private const val MAX_PENDING_LABEL_BYTES = 100L * 1024L * 1024L
 
 data class PendingLabelFile(val file: File, val name: String)
+private data class LabelImportResult(val files: List<PendingLabelFile>, val failures: Int)
+private data class LabelCommitResult(val queue: List<ParcelLabelEntry>, val completed: Int, val error: Throwable?)
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -66,6 +73,9 @@ class MainActivity : ComponentActivity() {
     private var labelQueue by mutableStateOf<List<ParcelLabelEntry>>(emptyList())
     private var labelQueueError by mutableStateOf<String?>(null)
     private var printMessage by mutableStateOf("")
+    private var labelImportInProgress by mutableStateOf(false)
+    private var labelCommitInProgress by mutableStateOf(false)
+    private var printingLabelId by mutableStateOf<String?>(null)
     private var testMode by mutableStateOf(true)
     private lateinit var labelQueueStore: ParcelLabelQueueStore
 
