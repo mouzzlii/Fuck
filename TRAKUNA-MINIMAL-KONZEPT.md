@@ -1,116 +1,97 @@
-# TRAKUNA – verbindlicher Minimalumfang
+# TRAKUNA 2.0 – verbindlicher Minimalumfang
 
-**Stand:** 27.11.2026  
-**Geltung:** Produktumfang und nächste Vereinfachungsschritte für die Android-App.  
-**Leitentscheidung:** TRAKUNA soll Paketshop-Arbeit vereinfachen. Die App darf keine zusätzliche Verwaltungsarbeit erzeugen.
+**Stand:** 29.11.2026  
+**Geltung:** Verbindliche Produkt- und Abnahmegrenzen für die Android-Anwendung.  
+**Leitentscheidung:** TRAKUNA ist ein schlanker Paketshop-Assistent für Mehrfacherfassung, bestätigte Partnerübergabe und Druckweiterleitung. Keine zweite Logistikplattform.
 
 ## 1. Zweck
 
-Eine Person erledigt die alltäglichen Paketshop-Vorgänge mit **einem Android-Smartphone**. TRAKUNA erfasst und findet Sendungen, dokumentiert die notwendigen Statusänderungen und führt den Nutzer – soweit sinnvoll – zum offiziellen Anbieterportal. Zielbild für Versandetiketten: **alle unterstützten Anbieter, ein gemeinsamer Drucker**.
+TRAKUNA sammelt mehrere Pakete in einer gemeinsamen Liste. Der Mitarbeiter kontrolliert die Paketnummern und die jeweils ausdrücklich gewählte Partnerzuordnung. Erst nach Bestätigung werden die Pakete nach Partner gruppiert und an die Geschäftskundenportale weitergegeben. Partneretiketten kommen zu TRAKUNA zurück und werden von dort über Android Print Framework an einen eingerichteten Druckdienst gesendet.
 
-TRAKUNA ersetzt keine offiziellen Carrier-Systeme und behauptet keine Buchung, Datenübermittlung oder Druckbestätigung, die technisch nicht tatsächlich erfolgt ist.
+## 2. Verbindlicher Ablauf
 
-## 2. Unverzichtbarer Kern
+1. **Partner auswählen:** Vor jedem Scan wird der Paketpartner ausdrücklich ausgewählt. Keine automatische Carrier-Zuordnung.
+2. **Erfassen:** Google Code Scanner erfasst nacheinander einzelne Paketbarcodes. Manuelle Eingabe ist der Rückfall.
+3. **Prüfen:** TRAKUNA validiert den erkannten Inhalt, verhindert doppelte Codes und zeigt die Zuordnung.
+4. **Sammeln:** Jeder Eintrag wird lokal und verschlüsselt im Batch gespeichert. Partnerzuordnung kann je Paket korrigiert werden.
+5. **Bestätigen:** Der Mitarbeiter prüft die vollständige Liste und bestätigt die Übergabe ausdrücklich.
+6. **Weitergeben:** TRAKUNA gruppiert die Einträge nach Partner, kopiert die Paketnummern jeder Gruppe gemeinsam und öffnet das jeweilige offizielle Geschäftskundenportal.
+7. **Etikett zurückgeben:** Das Partnerprogramm erstellt das Etikett. Der Mitarbeiter teilt PDF/Bild an TRAKUNA.
+8. **Drucken:** TRAKUNA übergibt das Etikett über Android Print Framework an den eingerichteten Druckdienst. Derselbe Drucker kann Etiketten unterschiedlicher Partner ausgeben.
 
-Die Startseite bietet nur vier klar erkennbare Arbeitsaktionen:
+## 3. Unterstützte Partner
 
-1. **Annahme** – Paket/Sendung erfassen.
-2. **Abholung** – vorhandene Sendung finden und die Ausgabe dokumentieren.
-3. **Retoure** – Rücksendung erfassen.
-4. **Versand** – vorhandene Sendung finden und die Übergabe dokumentieren.
+Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx.
 
-Der gemeinsame Erfassungsablauf bleibt kurz:
+Die Partnerauswahl wird pro Paket ausdrücklich vorgenommen und gespeichert. Ein Barcode allein ist kein sicherer Nachweis des Paketdienstes. Bei Unklarheit darf TRAKUNA keinen Partner erraten. Die Portalübergabe öffnet die Geschäftskundenseite und stellt die Paketnummern gruppiert bereit; eine automatische Formularbefüllung oder Carrier-API wird nicht behauptet.
 
-- Sendungsnummer per Kamera scannen oder manuell eingeben.
-- Paketdienst übernehmen, wenn eindeutig erkannt; andernfalls einmal auswählen.
-- Kundenname nur optional und nur, wenn der Shop ihn tatsächlich benötigt.
-- Vorgang speichern bzw. bei bestehenden Vorgängen den passenden Status ändern.
+## 4. Einfache Oberfläche
 
-Die App muss Duplikate und mehrdeutige Scans sicher behandeln. Sie darf niemals stillschweigend eine falsche Sendungsnummer oder einen falschen Status übernehmen.
+Die Hauptansicht enthält ausschließlich:
+- Paketpartner-Auswahl für das nächste Paket.
+- „Nächstes Paket scannen“.
+- Manuelle Paketnummerneingabe.
+- Gemeinsame Sammelliste mit Paketnummer und Partner.
+- Partnerkorrektur und Entfernen eines Eintrags.
+- „Liste prüfen & Übergabe bestätigen“.
+- Partnergruppen zur Portalübergabe.
+- Etikettübernahme und „Drucker auswählen & drucken“.
+- Android-Druckdienste einrichten.
 
-## 3. Minimale Navigation
+Keine Tracking-Suche, kein Lagerbereich, keine Kunden-/Empfängerverwaltung, keine Statistik, keine unnötigen Dashboards oder zusätzliche Verwaltungsansichten.
 
-- **Startseite:** vier Aktionen und ein klarer Zugang zu „Sendungen suchen“.
-- **Erfassungs-/Suchansicht:** Sendungsnummer, Scan, Paketdienst und gegebenenfalls optionaler Kundenname.
-- **Trefferliste:** nur die für die Auswahl nötigen Angaben; ein Treffer öffnet den Vorgang.
-- **Vorgang:** Sendungsnummer, Anbieter, aktueller Status und genau die nächste sinnvolle Aktion.
-- **Einstellungen:** nur notwendige Datensicherung/Wiederherstellung und tatsächlich erforderliche Grundeinstellungen.
+## 5. Cache und Datensicherheit
 
-Keine verschachtelten Menüs. Häufige Abläufe müssen mit einer Hand und wenigen gut sichtbaren Schaltflächen bedienbar sein.
+- Batch bleibt lokal auf dem Gerät; keine Cloud und keine Mehrgeräte-Synchronisierung.
+- Android Keystore und AES-GCM verschlüsseln die Sammelliste.
+- Speicherung wird synchron bestätigt, bevor ein Eintrag als hinzugefügt angezeigt wird.
+- Duplikate werden über die gesamte aktuelle Sammelliste erkannt.
+- Beschädigte Daten werden als Fehler angezeigt. Sie dürfen nicht stillschweigend als leere Liste interpretiert oder überschrieben werden.
+- Batchgröße ist begrenzt; Einträge werden erst nach bewusster Bestätigung und Abschluss gelöscht.
+- Backup-/Wiederherstellungsfunktionen des alten Sendungsregisters werden nicht in die neue normale Oberfläche übernommen. Bestehende verschlüsselte Alt-Daten werden bei dieser UI-Umstellung nicht gelöscht.
 
-## 4. Beibehalten – weil es den Kern schützt oder ermöglicht
+## 6. Drucker
 
-- Kamera-Scan plus manuelle Eingabe als Rückfall.
-- Lokale, verschlüsselte Speicherung; keine Cloud und keine Mehrgeräte-Synchronisierung im aktuellen Ein-Smartphone-Betrieb.
-- Duplikatprüfung und klare Statusübergänge.
-- Sichere, verständliche Datensicherung und Wiederherstellung, damit ein Gerätewechsel oder Defekt nicht zum Datenverlust führt.
-- Offline-Nutzung für Erfassung und Statusverwaltung.
-- Eindeutige Hinweise, wenn eine Aktion nur lokal dokumentiert wurde und keine Carrier-Bestätigung vorliegt.
+Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt Partner-PDF/Bild über Android Share/View entgegen und nutzt Android Print Framework. WLAN oder Bluetooth werden durch installierte Android-Druckdienste bzw. Herstellertreiber bereitgestellt.
 
-## 5. Aus der normalen Bedienoberfläche entfernen oder zurückstellen
+„Jeder Drucker“ kann nicht pauschal garantiert werden: Das hängt vom Druckermodell, unterstützten Drucksprachen und verfügbaren Android-Druckdiensten ab. Direkte WLAN-/Bluetooth-Protokolle werden nicht geraten oder ungeprüft implementiert. Die echte Druckerauswahl und Etikettenqualität müssen am konkreten Gerät getestet werden.
 
-Diese Funktionen sind kein Teil des minimalen Kernablaufs und dürfen ihn nicht belasten:
+## 7. Ausdrücklich ausgeschlossen
 
-- Zebra-/DataWedge-Steuerung und Zebra-spezifische Abläufe. Der Nutzer hat ausdrücklich festgelegt, dass TRAKUNA Zebra-Geräte nicht direkt steuern soll.
-- Partner-App-Erkennung, App-Zuordnung je Paketdienst, Partner-App-Picker und automatische Übergabe/Clipboard-Handoff.
-- Separate Scan-Diagnoseansichten und Rohdatenanzeigen im normalen Shopbetrieb.
-- WLAN-Statuskarten ohne direkte Bedeutung für die aktuelle Aufgabe.
-- CSV-Export, freie Notizfelder, umfangreiche Bearbeitungsdialoge und detaillierte Ereignis-/Verlaufansichten, solange kein konkreter betrieblicher Bedarf dafür belegt ist.
-- Archiv-Untermenüs und zusätzliche Verwaltungszustände, sofern die nötige Aufbewahrung und Wiederherstellung ohne diese Bedienkomplexität gewährleistet werden kann.
-- Mehrgeräte-/Cloud-Architektur, Benutzer-/Adminrollen, Dashboards und zusätzliche KI-/Automationsfunktionen.
+- Sendungsverfolgung, Tracking-Ansicht und Statusabfragen.
+- Eigenes Lagersystem und „Im Lager“-Modus; das wird separat entwickelt.
+- Nachbildung der Partnerprogramme oder automatische Buchung.
+- Automatische Carrier-Erkennung als Grundlage einer Partnerentscheidung.
+- Zebra-/DataWedge-spezifische Steuerung.
+- Cloud, Mehrgeräte-Synchronisierung und Mitarbeiterrollen.
+- Zweite kanonische Android-App oder zweite universelle Scan-Engine.
 
-Vor dem Entfernen bestehender Codepfade sind Abhängigkeiten, Tests und gespeicherte Datenformate zu prüfen. Bereits gespeicherte Sendungen, Backups und ältere Datenstände dürfen nicht verloren gehen. Nicht benötigte Funktionen zunächst aus der UI nehmen oder sicher deaktivieren; Code und Daten erst nach nachgewiesener Unabhängigkeit und Rückwärtskompatibilität löschen.
+## 8. W-PHONE-Ausrichtung
 
-## 6. Anbieterportal und Ein-Drucker-Ziel
+- Originale W-Signatur, Symbol und Primärfarbe unverändert übernehmen.
+- Metallisches Waldgrün und Gold sowie elektrisches Blau und Kupfer nur als abgestimmte ergänzende UI-Akzente einsetzen.
+- Ruhige, klare, mobile Oberfläche ohne überladene Menüs.
+- W-PHONE ist die übergeordnete Technologie- und Bedienvision; TRAKUNA bleibt die eigenständige Fachanwendung.
 
-- Offizielle Anbieterportale bleiben der maßgebliche Ort für Carrier-Vorgänge.
-- Ein Portal darf nur über eine geprüfte offizielle HTTPS-Adresse geöffnet werden.
-- TRAKUNA darf keine Zugangsdaten speichern und keine Buchung oder Datenübertragung vortäuschen.
-- Ziel ist ein gemeinsamer Etikettendrucker für alle Anbieter, bedienbar mit einem Smartphone.
-- WLAN und Bluetooth sind mögliche Verbindungswege, aber erst nach Ermittlung des konkreten Druckermodells und seiner unterstützten Android-/Druckprotokolle.
-- Druckintegration wird nicht mit geratenen Drucker-APIs, direkten unsicheren Socket-Verbindungen oder nicht freigegebenen Carrier-Schnittstellen umgesetzt.
-- Bis eine reale, autorisierte und getestete Verbindung besteht, wird Druck als **nicht implementiert** gekennzeichnet. Ein angenommener Druckauftrag ist keine bestätigte physische Ausgabe.
+## 9. Abnahmekriterien
 
-## 7. Abnahmekriterien für jede Vereinfachung
+- Google Code Scanner startet auf einem unterstützten Android-Gerät.
+- Paketpartner muss vor dem Scan ausgewählt sein.
+- GLS-alphanumerische Codes und andere gültige Paketnummern werden nicht durch starre Ziffernfilter verworfen.
+- EAN/UPC-Produktcodes werden beim Scannen als Produktbarcode abgewiesen.
+- Mehrere Pakete nacheinander werden in einer gemeinsamen Liste gespeichert.
+- Doppelte Codes werden verhindert; Partner kann pro Eintrag korrigiert werden.
+- App-Neustart erhält den verschlüsselten Batch.
+- Fehlerhafter Cache wird sichtbar gemeldet und nicht überschrieben.
+- Erst nach Bestätigung werden Partnergruppen freigeschaltet.
+- Jede Gruppe kopiert die zugehörigen Paketnummern und öffnet das korrekte Geschäftskundenportal.
+- PDF/Bild aus dem Partnerprogramm kann an TRAKUNA übergeben werden.
+- Android Print Framework öffnet Druckerauswahl und druckt ein Testetikett über den installierten Dienst.
+- Alle Unit- und Instrumentierungstests sowie Build beziehen sich auf den exakten Commit.
+- Realer Pixel-, Portal- und Druckertest sind separat dokumentiert.
 
-Eine Änderung ist nur dann eine Verbesserung, wenn sie den Arbeitsablauf tatsächlich vereinfacht und alle folgenden Punkte erfüllt:
+## 10. Repository- und Statusregeln
 
-- Die vier Kernvorgänge bleiben vollständig und verständlich.
-- Einhandbedienung auf einem Android-Smartphone.
-- Scan und manuelle Eingabe funktionieren; mehrdeutige oder doppelte Eingaben werden sicher behandelt.
-- Vorgänge bleiben lokal gespeichert und nach Neustart vorhanden.
-- Offline-Erfassung funktioniert.
-- Keine versehentliche Doppelanlage durch Doppelscan oder Doppeltipp.
-- Backup und Wiederherstellung bleiben nachvollziehbar und getestet.
-- Keine Abstürze in den Kernabläufen; vollständiger, kompilierbarer Code ohne Platzhalter.
-- Automatisierte Tests und Build beziehen sich auf den exakten Commit.
-- Nicht real getestete Hardware-, Portal- und Druckfunktionen werden ausdrücklich als offen markiert.
+Kanonischer Android-Quellcode liegt in [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck). Der aktuelle Draft [PR #36](https://github.com/mouzzlii/Fuck/pull/36) wird auf diesen Umfang angepasst. [Pakete-Scanner PR #6](https://github.com/mouzzlii/Pakete-Scanner/pull/6) dient nur als Referenz für den Ablauf und den CI-Testaufbau, nicht als zweites dauerhaftes Android-Hauptprojekt.
 
-## 8. Vorgehensweise
-
-1. Zuerst die Bedienoberfläche auf die vier Kernaktionen und den einfachen Such-/Erfassungsablauf reduzieren.
-2. Danach nicht benötigte UI-Einstiege und zugehörige Codepfade einzeln entfernen – pro Arbeitsdurchlauf genau eine abgeschlossene Baustelle.
-3. Danach Datenmodell und Statuslogik nur dort vereinfachen, wo keine Bestandsdaten oder Sicherheitsgarantien verloren gehen.
-4. Drucker-/Portal-End-to-End-Funktionen erst nach realer Geräte- und Freigabeprüfung ergänzen.
-5. Jede Änderung mit vollständigem Diff, Regressionstests und einem klaren Vorher-/Nachher-Vergleich dokumentieren.
-
-**Entscheidungsmaßstab:** Weniger Schritte, weniger Auswahl, weniger Fehlerquellen und weniger Wartungsaufwand. Nicht mehr Funktionen.
-
-## 9. Umsetzungsstand
-
-**Im aktuellen Arbeitszweig umgesetzt (noch nicht freigegeben):**
-
-- Startseite auf vier klare Aktionen reduziert: Paket für Kunden annehmen, Versand vom Kunden annehmen, Retoure annehmen sowie Sendungen suchen/Abholung.
-- Scan und manuelle Eingabe bleiben; erkannter Paketdienst wird als Hinweis angezeigt. Wenn kein eindeutiger Treffer vorliegt, muss der Paketdienst eingegeben werden.
-- WLAN-Statuskarte, Partner-App-Zuordnung/-Picker und Übergabe-Schaltfläche aus der normalen Oberfläche entfernt.
-- Such-/Abholansicht verschlankt: CSV-Export, Historien-/Bearbeitungsdialoge, Archiv-Umschalter/-Aktionen und endgültige Löschaktion aus der normalen Oberfläche entfernt. Bereits archivierte Datensätze bleiben in der gemeinsamen Suche sichtbar und werden nicht gelöscht.
-- Lokale Datenspeicherung, Duplikatprüfung, Statusbestätigung und Backup/Wiederherstellung bleiben erhalten.
-- Partner-App-Zuordnungslogik und den externen DataWedge-/Zebra-Broadcast-Empfang aus dem normalen App-Pfad entfernt. Der Smartphone-Kamera-Scan und die manuelle Eingabe bleiben der einzige vorgesehene Scanweg. Der isolierte verschlüsselte Alt-Übergabe-Cache bleibt vorerst ausschließlich zur Kompatibilität mit älteren lokalen Daten erhalten.
-- Nicht mehr benötigte Android-Paketabfragen und die Netzwerkstatus-Berechtigung entfernt; der Internetzugriff bleibt gesperrt.
-- Veralteten Speicherlimit-Hinweis an die vereinfachte Oberfläche angepasst; keine Aufforderung mehr zu nicht verfügbaren CSV-/Löschfunktionen.
-
-**Bereits nachgewiesen:** GitHub-Instrumentierung für Code-Commit `e737286` erfolgreich ([Run 46068641940](https://github.com/mouzzlii/Fuck/actions/runs/46068641940)); `:app:connectedDebugAndroidTest` endete mit `BUILD SUCCESSFUL`. Auch die vorherigen UI-Stände wurden erfolgreich instrumentiert.
-
-**Aktueller Code-Commit `741f952`:** Speicherlimit-Hinweis an die vereinfachte Oberfläche angepasst; der zugehörige Instrumentierungsworkflow [Run 46069647978](https://github.com/mouzzlii/Fuck/actions/runs/46069647978) war beim letzten Abruf noch ausstehend.
-
-**Noch nicht nachgewiesen:** Bedienung auf einem echten Android-Gerät, Kamera-Scan-Abnahme, reale Paketshop-Abläufe sowie Drucker- oder Carrier-End-to-End-Funktion. Der Emulatorlauf belegt keinen Praxistest. Bis diese Punkte geprüft sind, bleibt der PR Draft und wird nicht gemergt.
+Ein erfolgreicher Cloud-Build beweist nicht, dass die App auf dem Pixel, in den Partnerportalen oder mit einem physischen Drucker funktioniert. Vor der Produktionsfreigabe sind diese Tests erforderlich.
