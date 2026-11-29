@@ -39,19 +39,15 @@ object ScanBatchRules {
     const val MAX_ENTRIES = 200
     const val MAX_RAW_SCAN_CHARS = 4096
 
-    private val supportedCarriers = setOf(
+    private val supportedCarriers = listOf(
         "DPD", "GLS", "Hermes", "UPS", "Österreichische Post",
         "DHL Paket", "FedEx", "LogoiX"
-    )
+    ).associateBy { it.lowercase(java.util.Locale.ROOT) }
 
     fun add(session: ScanBatchSession, rawScan: String): ScanBatchResult {
         if (rawScan.isBlank() || rawScan.length > MAX_RAW_SCAN_CHARS) {
             return ScanBatchResult.Rejected(session, "Scaninhalt fehlt oder überschreitet das zulässige Limit.")
         }
-        if (session.entries.size >= MAX_ENTRIES) {
-            return ScanBatchResult.Rejected(session, "Sammelliste ist voll. Bitte zuerst die Liste prüfen.")
-        }
-
         val number = ShipmentRules.extractTrackingNumber(rawScan)
             ?: ShipmentRules.normalizeTrackingNumber(rawScan)
                 .takeIf(ShipmentRules::isValidTrackingNumber)
@@ -61,6 +57,9 @@ object ScanBatchRules {
             it.trackingNumber.equals(number, ignoreCase = true)
         }
         if (duplicate != null) return ScanBatchResult.Duplicate(session, duplicate)
+        if (session.entries.size >= MAX_ENTRIES) {
+            return ScanBatchResult.Rejected(session, "Sammelliste ist voll. Bitte zuerst die Liste prüfen.")
+        }
 
         val hintedCarrier = ShipmentRules.identifyCarrier(number)
         val entry = ScanBatchEntry(
@@ -81,8 +80,9 @@ object ScanBatchRules {
         entryId: String,
         rawCarrier: String
     ): ScanBatchResult {
-        val carrier = ShipmentRules.normalizeCarrierLabel(rawCarrier)
-        if (carrier !in supportedCarriers) {
+        val normalized = ShipmentRules.normalizeCarrierLabel(rawCarrier)
+        val carrier = supportedCarriers[normalized.lowercase(java.util.Locale.ROOT)]
+        if (carrier == null) {
             return ScanBatchResult.Rejected(session, "Paketdienst ist nicht in der unterstützten Carrier-Liste.")
         }
         val index = session.entries.indexOfFirst { it.id == entryId }
@@ -103,6 +103,7 @@ object ScanBatchRules {
         session.entries.isNotEmpty() && session.entries.all {
             ShipmentRules.isValidTrackingNumber(it.trackingNumber) &&
                 !it.carrier.isNullOrBlank() &&
+                it.carrier.lowercase(java.util.Locale.ROOT) in supportedCarriers.keys &&
                 it.assignmentSource != null
         }
 
