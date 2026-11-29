@@ -61,4 +61,28 @@ class ParcelBatchRulesTest {
             // Expected: corrupted data must remain distinguishable from an empty batch.
         }
     }
+    @Test
+    fun strictQrParserUsesExplicitParcelCodeParametersAndRejectsAmbiguousCandidates() {
+        assertEquals("Z4EIOR5P", ParcelCodeRules.extract("https://example.test/track?trackingNumber=Z4EIOR5P"))
+        assertEquals(null, ParcelCodeRules.extract("https://example.test/track?id=12345678"))
+        assertEquals(null, ParcelCodeRules.extract("https://example.test/track?trackingNumber=Z4EIOR5P&tracking=31220879741"))
+    }
+
+    @Test
+    fun parserRejectsUnsupportedSchemesControlCharactersAndUnicodeLookalikes() {
+        assertEquals(null, ParcelCodeRules.extract("javascript://example.test/1Z9999999999999999"))
+        assertEquals(null, ParcelCodeRules.extract("ABC\u0000DEF123"))
+        assertEquals(null, ParcelCodeRules.extract("1Z99999999999999О"))
+    }
+
+    @Test
+    fun parserExtractsOnlyCompleteRecognizedCodesFromLabelText() {
+        assertEquals("1Z9999999999999999", ParcelCodeRules.extract("Paketnummer: 1Z9999999999999999"))
+        assertEquals(null, ParcelCodeRules.extract("prefix1Z9999999999999999suffix"))
+    }
+
+    @Test
+    fun plainAlphanumericParcelCodeWithDigitsIsAcceptedWithoutCarrierGuessing() {
+        assertEquals("Z4EIOR5P", ParcelCodeRules.extract("Z4EIOR5P"))
+    }
 }
