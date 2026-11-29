@@ -690,7 +690,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                         )
                                         Box {
                                             TextButton(onClick = { parcelMenu = true },
-                                                enabled = !testMode && labelQueueError == null && compatibleParcels.isNotEmpty()) {
+                                                enabled = !testMode && labelQueueError == null && printingLabelId == null && compatibleParcels.isNotEmpty()) {
                                                 Text(if (compatibleParcels.isEmpty()) "KEIN PASSENDES PAKET" else "PAKET ZUORDNEN")
                                             }
                                             DropdownMenu(expanded = parcelMenu, onDismissRequest = { parcelMenu = false }) {
