@@ -187,14 +187,16 @@ class MainActivity : ComponentActivity() {
             try {
                 val mime = contentResolver.getType(uri) ?: defaultMime.orEmpty()
                 val declaredPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
-                val sourceFile = File(cacheDir, "partner-label-" + UUID.randomUUID() + if (declaredPdf) ".pdf" else ".img")
+                val sourceFile = File(cacheDir, "partner-label-" + UUID.randomUUID() + ".part")
                 source = sourceFile
                 copyBounded(uri, sourceFile)
                 require(sourceFile.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
                 val isPdf = declaredPdf || hasPdfSignature(sourceFile)
                 val printableFile = if (isPdf) {
                     require(hasPdfSignature(sourceFile)) { "Die Datei besitzt keine gültige PDF-Signatur." }
-                    sourceFile
+                    val complete = File(cacheDir, "partner-label-" + UUID.randomUUID() + ".pdf")
+                    require(sourceFile.renameTo(complete)) { "PDF konnte nicht sicher vorbereitet werden." }
+                    complete
                 } else {
                     require(mime.startsWith("image/", true) || isDecodableImage(sourceFile)) { "Nur PDF- oder Bildetiketten werden unterstützt." }
                     imageToPdf(sourceFile).also { sourceFile.delete() }
