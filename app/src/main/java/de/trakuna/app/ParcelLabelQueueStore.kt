@@ -5,7 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.io.File
-import java.io.FileInputStream
+import java.io.RandomAccessFile
 import java.io.FileOutputStream
 import java.security.KeyStore
 import java.util.UUID
@@ -129,10 +129,19 @@ class ParcelLabelQueueStore(context: Context) {
         }
     }
 
-    private fun hasPdfSignature(file: File): Boolean = FileInputStream(file).use { input ->
-        val header = ByteArray(5)
-        input.read(header) == 5 && header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))
-    }
+    private fun hasPdfSignature(file: File): Boolean = runCatching {
+        if (!file.isFile || file.length() < 12L) return@runCatching false
+        RandomAccessFile(file, "r").use { input ->
+            val header = ByteArray(5)
+            input.readFully(header)
+            if (!header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))) return@use false
+            val tailLength = minOf(2048L, input.length()).toInt()
+            input.seek(input.length() - tailLength)
+            val tail = ByteArray(tailLength)
+            input.readFully(tail)
+            String(tail, Charsets.ISO_8859_1).contains("%%EOF")
+        }
+    }.getOrDefault(false)
 
     private fun aadFor(id: String, partner: String, createdAt: Long): ByteArray = "$id|$partner|$createdAt".toByteArray(Charsets.UTF_8)
 
