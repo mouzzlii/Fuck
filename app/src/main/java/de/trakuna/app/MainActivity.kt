@@ -262,36 +262,53 @@ class MainActivity : ComponentActivity() {
             bitmap.recycle()
         }
     }
-    private fun printLabel() {
-        if (testMode) {
-            printMessage = "Testmodus aktiv: echter Etikettendruck ist gesperrt."
+    private fun printLabel(entry: ParcelLabelEntry) {
+        if (testMode || labelQueueError != null) {
+            printMessage = "Druck ist im Testmodus oder bei einem Warteschlangenfehler gesperrt."
             return
         }
-        val file = incomingLabel ?: return
-        val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
-        manager.print("TRAKUNA – Partneretikett", object : PrintDocumentAdapter() {
-            override fun onLayout(oldAttributes: PrintAttributes?, newAttributes: PrintAttributes,
-                cancellationSignal: CancellationSignal, callback: LayoutResultCallback, extras: Bundle?) {
-                if (cancellationSignal.isCanceled) { callback.onLayoutCancelled(); return }
-                val info = PrintDocumentInfo.Builder("Paketetikett.pdf")
-                    .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
-                    .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN).build()
-                callback.onLayoutFinished(info, true)
-            }
-            override fun onWrite(pages: Array<out PageRange>, destination: ParcelFileDescriptor,
-                cancellationSignal: CancellationSignal, callback: WriteResultCallback) {
-                try {
-                    FileInputStream(file).use { input ->
-                        FileOutputStream(destination.fileDescriptor).use { output -> input.copyTo(output) }
-                    }
-                    if (cancellationSignal.isCanceled) callback.onWriteCancelled()
-                    else callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
-                } catch (e: Exception) {
-                    TrakunaDiagnostics.record(this@MainActivity, "print_failed", e)
-                    callback.onWriteFailed(e.message)
+        val decrypted = labelQueueStore.decryptToCache(entry)
+        if (decrypted.isFailure) {
+            TrakunaDiagnostics.record(this, "label_decrypt_failed", decrypted.exceptionOrNull())
+            printMessage = "Etikett konnte nicht sicher geöffnet werden: " + (decrypted.exceptionOrNull()?.message ?: "Fehler")
+            return
+        }
+        val file = decrypted.getOrThrow()
+        try {
+            val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+            manager.print("TRAKUNA – " + entry.partner + " – " + entry.displayName, object : PrintDocumentAdapter() {
+                override fun onLayout(oldAttributes: PrintAttributes?, newAttributes: PrintAttributes,
+                    cancellationSignal: CancellationSignal, callback: LayoutResultCallback, extras: Bundle?) {
+                    if (cancellationSignal.isCanceled) { callback.onLayoutCancelled(); return }
+                    val info = PrintDocumentInfo.Builder(entry.displayName.take(100))
+                        .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                        .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN).build()
+                    callback.onLayoutFinished(info, true)
                 }
-            }
-        }, PrintAttributes.Builder().build())
+                override fun onWrite(pages: Array<out PageRange>, destination: ParcelFileDescriptor,
+                    cancellationSignal: CancellationSignal, callback: WriteResultCallback) {
+                    try {
+                        FileInputStream(file).use { input ->
+                            FileOutputStream(destination.fileDescriptor).use { output -> input.copyTo(output) }
+                        }
+                        if (cancellationSignal.isCanceled) callback.onWriteCancelled()
+                        else callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+                    } catch (error: Exception) {
+                        TrakunaDiagnostics.record(this@MainActivity, "print_failed", error)
+                        callback.onWriteFailed(error.message)
+                    }
+                }
+                override fun onFinish() {
+                    file.delete()
+                    super.onFinish()
+                }
+            }, PrintAttributes.Builder().build())
+            printMessage = "Druckdialog geöffnet. Das Etikett bleibt in der Warteschlange, bis du den tatsächlichen Ausdruck bestätigst."
+        } catch (error: Exception) {
+            file.delete()
+            TrakunaDiagnostics.record(this, "print_start_failed", error)
+            printMessage = "Druckdialog konnte nicht geöffnet werden: " + (error.message ?: "Fehler")
+        }
     }
 
     @Composable
