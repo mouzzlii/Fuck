@@ -34,4 +34,16 @@ class ParcelBatchStoreInstrumentedTest {
         assertTrue(secondStore.clear().isSuccess)
         assertTrue(secondStore.load().getOrThrow().isEmpty())
     }
+    @Test
+    fun damagedEncryptedBatchIsReportedAndNeverReplacedWithAnEmptyList() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("trakuna_parcel_batch_v1", Context.MODE_PRIVATE)
+        prefs.edit().putString("batch_aes_gcm_v1", "damaged-cache-value").commit()
+
+        val result = ParcelBatchStore(context).load()
+
+        assertTrue(result.isFailure)
+        assertEquals("damaged-cache-value", prefs.getString("batch_aes_gcm_v1", null))
+    }
+
 }
