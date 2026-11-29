@@ -68,8 +68,9 @@ Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt
 
 ## 8. W-PHONE-Ausrichtung
 
-- Originale W-Signatur, Symbol und Primärfarbe unverändert übernehmen.
-- Metallisches Waldgrün und Gold sowie elektrisches Blau und Kupfer nur als abgestimmte ergänzende UI-Akzente einsetzen.
+- Originale W-Signatur und Originalsymbol unverändert übernehmen; keine Neuzeichnung oder Recolorierung.
+- Gold-Grün bleibt die offizielle W-Hauptvariante; Blau ist die W-Technologie-/Innovationsvariante und wird für TRAKUNA verwendet; Weiß ist die monochrome Kontrastvariante.
+- Metallisches Waldgrün, Gold und Kupfer bleiben ergänzende Materialakzente. Die TRAKUNA-Oberfläche nutzt elektrisches Blau als primären Technologieakzent.
 - Ruhige, klare, mobile Oberfläche ohne überladene Menüs.
 - W-PHONE ist die übergeordnete Technologie- und Bedienvision; TRAKUNA bleibt die eigenständige Fachanwendung.
 
