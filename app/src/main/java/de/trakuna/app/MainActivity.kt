@@ -370,13 +370,19 @@ fun partnerUrl(provider: String): String = when (provider) {
                             }
                         }
                         if (!confirmed) {
-                            Button(onClick = { confirmed = true; status = "Sammelliste bestätigt. Übergabe an Partner jetzt je Partnergruppe starten." },
-                                modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Color.White)) {
-                                Text("LISTE PRÜFEN & ÜBERGABE BESTÄTIGEN")
+                            Button(onClick = {
+                                confirmed = true
+                                status = if (testMode) "Sammelliste bestätigt. Die Partnerübergabe wird nur simuliert."
+                                    else "Sammelliste bestätigt. Partnergruppen können jetzt einzeln geöffnet werden."
+                            }, modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Color.White)) {
+                                Text(if (testMode) "LISTE PRÜFEN & TESTLAUF BESTÄTIGEN" else "LISTE PRÜFEN & ÜBERGABE BESTÄTIGEN")
                             }
                         } else {
-                            Text("BESTÄTIGT – PARTNERÜBERGABE", fontWeight = FontWeight.Bold, color = Gold)
-                            Text("Öffne jede Partnergruppe. Die zugehörigen Paketnummern werden gemeinsam kopiert.",
+                            Text(if (testMode) "BESTÄTIGT – TESTSIMULATION" else "BESTÄTIGT – PARTNERÜBERGABE",
+                                fontWeight = FontWeight.Bold, color = Gold)
+                            Text(if (testMode) "Die Partnergruppen werden nur simuliert. Keine Paketnummer wird weitergegeben."
+                                else "Öffne jede Partnergruppe. Die zugehörigen Paketnummern werden gemeinsam kopiert.",
                                 style = MaterialTheme.typography.bodySmall)
                             grouped.forEach { (partner, parcels) ->
                                 OutlinedButton(onClick = {
