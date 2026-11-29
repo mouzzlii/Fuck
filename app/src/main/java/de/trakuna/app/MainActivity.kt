@@ -270,7 +270,7 @@ fun partnerUrl(provider: String): String = when (provider) {
             "Österreichische Post" -> "https://plc.post.at/"
             "Hermes" -> "https://www.myhermes.at/geschaeftskunden/uebersicht/"
             "DPD" -> "https://business.dpd.at/"
-            "GLS" -> "https://gls-group.com/AT/de/password-reset"
+            "GLS" -> "https://gls-group.com/authenticate?allowed_locales=en-AT%2Cde-AT&locale=de-AT"
             "UPS" -> "https://www.campusship.ups.com/"
             "DHL" -> "https://www.dhl.com/at-en/home/login.html"
             "FedEx" -> "https://www.fedex.com/de-at/shipping-tools/online-shipping.html"
