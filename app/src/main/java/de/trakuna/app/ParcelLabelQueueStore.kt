@@ -43,7 +43,11 @@ class ParcelLabelQueueStore(context: Context) {
     fun add(partner: String, displayName: String, pdf: File, sourceToken: String? = null): Result<List<ParcelLabelEntry>> = runCatching {
         require(partner in ParcelBatchRules.providers) { "Unbekannter Paketpartner." }
         val existing = load().getOrThrow()
-        if (sourceToken != null && existing.any { it.sourceToken == sourceToken }) return@runCatching existing
+        val duplicate = sourceToken?.let { token -> existing.firstOrNull { it.sourceToken == token } }
+        if (duplicate != null) {
+            require(duplicate.partner == partner) { "Dieses Etikett wurde bereits einem anderen Partner zugeordnet." }
+            return@runCatching existing
+        }
         require(pdf.isFile && pdf.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder überschreitet 20 MB." }
         require(hasPdfSignature(pdf)) { "Nur gültige PDF-Etiketten können gespeichert werden." }
         require(existing.size < MAX_ITEMS) { "Etikettenwarteschlange ist voll." }
