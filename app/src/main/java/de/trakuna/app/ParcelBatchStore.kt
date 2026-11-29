@@ -63,7 +63,12 @@ object ParcelBatchCodec {
         val entries = lines.map { line ->
             val fields = line.split('|')
             require(fields.size == 4) { "Ein Eintrag der Sammelliste ist beschädigt." }
-            val decoded = fields.map { String(decoder.decode(it), Charsets.UTF_8) }
+            val decoded = fields.map { field ->
+                val buffer = decoder.decode(field)
+                val bytes = ByteArray(buffer.remaining())
+                buffer.get(bytes)
+                String(bytes, Charsets.UTF_8)
+            }
             ParcelEntry(
                 id = decoded[0],
                 code = decoded[1],
