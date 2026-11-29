@@ -21,7 +21,8 @@ data class ParcelLabelEntry(
     val displayName: String,
     val fileName: String,
     val createdAt: Long,
-    val parcelEntryId: String? = null
+    val parcelEntryId: String? = null,
+    val sourceToken: String? = null
 )
 
 class ParcelLabelQueueStore(context: Context) {
@@ -39,11 +40,12 @@ class ParcelLabelQueueStore(context: Context) {
         decoded
     }
 
-    fun add(partner: String, displayName: String, pdf: File): Result<List<ParcelLabelEntry>> = runCatching {
+    fun add(partner: String, displayName: String, pdf: File, sourceToken: String? = null): Result<List<ParcelLabelEntry>> = runCatching {
         require(partner in ParcelBatchRules.providers) { "Unbekannter Paketpartner." }
+        val existing = load().getOrThrow()
+        if (sourceToken != null && existing.any { it.sourceToken == sourceToken }) return@runCatching existing
         require(pdf.isFile && pdf.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder überschreitet 20 MB." }
         require(hasPdfSignature(pdf)) { "Nur gültige PDF-Etiketten können gespeichert werden." }
-        val existing = load().getOrThrow()
         require(existing.size < MAX_ITEMS) { "Etikettenwarteschlange ist voll." }
         val currentBytes = existing.sumOf { File(labelDir, it.fileName).length() }
         require(currentBytes + pdf.length() <= MAX_TOTAL_BYTES) { "Etikettenwarteschlange überschreitet 100 MB." }
@@ -58,7 +60,7 @@ class ParcelLabelQueueStore(context: Context) {
                 output.fd.sync()
             }
             val safeName = displayName.filter { it.isLetterOrDigit() || it in " ._-()[]" }.take(120).ifBlank { "Partneretikett.pdf" }
-            val next = existing + ParcelLabelEntry(id, partner, safeName, fileName, createdAt)
+            val next = existing + ParcelLabelEntry(id, partner, safeName, fileName, createdAt, null, sourceToken)
             save(next)
             next
         } catch (error: Exception) {
@@ -126,6 +128,7 @@ class ParcelLabelQueueStore(context: Context) {
             require(entry.fileName == entry.id + ".enc")
             require(entry.createdAt > 0L)
             require(entry.parcelEntryId == null || (entry.parcelEntryId.isNotBlank() && entry.parcelEntryId.length <= 64))
+            require(entry.sourceToken == null || (entry.sourceToken.isNotBlank() && entry.sourceToken.length <= 160))
         }
     }
 
@@ -198,7 +201,7 @@ object ParcelLabelQueueCodec {
     private val decoder = JavaBase64.getUrlDecoder()
 
     fun encode(entries: List<ParcelLabelEntry>): String = entries.joinToString("\n") { entry ->
-        listOf(entry.id, entry.partner, entry.displayName, entry.fileName, entry.createdAt.toString(), entry.parcelEntryId.orEmpty())
+        listOf(entry.id, entry.partner, entry.displayName, entry.fileName, entry.createdAt.toString(), entry.parcelEntryId.orEmpty(), entry.sourceToken.orEmpty())
             .joinToString("|") { encoder.encodeToString(it.toByteArray(Charsets.UTF_8)) }
     }
 
@@ -207,12 +210,13 @@ object ParcelLabelQueueCodec {
         if (raw.isEmpty()) return emptyList()
         val entries = raw.split('\n').map { line ->
             val fields = line.split('|')
-            require(fields.size == 5 || fields.size == 6)
+            require(fields.size in 5..7)
             val values = fields.map { field -> String(decoder.decode(field), Charsets.UTF_8) }
             ParcelLabelEntry(
                 values[0], values[1], values[2], values[3],
                 values[4].toLongOrNull() ?: error("Ungültiger Zeitstempel."),
-                values.getOrNull(5)?.takeIf { it.isNotBlank() }
+                values.getOrNull(5)?.takeIf { it.isNotBlank() },
+                values.getOrNull(6)?.takeIf { it.isNotBlank() }
             )
         }
         require(entries.size <= ParcelLabelQueueStore.MAX_ITEMS)
