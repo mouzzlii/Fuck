@@ -59,9 +59,11 @@ Keine Tracking-Suche, kein Lagerbereich, keine Kunden-/Empfängerverwaltung, kei
 - Batchgröße ist begrenzt; Einträge werden erst nach bewusster Bestätigung und Abschluss gelöscht.
 - Backup-/Wiederherstellungsfunktionen des alten Sendungsregisters werden nicht in die neue normale Oberfläche übernommen. Bestehende verschlüsselte Alt-Daten aus dem früheren Sendungsregister werden weder gelöscht noch migriert; der v2.0-Code greift nicht mehr darauf zu.
 
-## 7. Drucker
+## 7. Etikettenwarteschlange und Drucker
 
 Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt Partner-PDF/Bild über Android Share/View entgegen und nutzt Android Print Framework. WLAN oder Bluetooth werden durch installierte Android-Druckdienste bzw. Herstellertreiber bereitgestellt.
+
+**Verbindliche Mehrfach-Rückgabe:** Partneretiketten müssen in einer lokalen Warteschlange gesammelt werden. Das Eintreffen eines weiteren Etiketts darf kein zuvor empfangenes Etikett überschreiben oder löschen. Jeder Eintrag erhält eine eindeutige lokale ID und wird einer Partnergruppe zugeordnet. Wenn der Partner keine eindeutigen Paketmetadaten mitliefert, muss der Mitarbeiter die Zuordnung ausdrücklich auswählen; TRAKUNA darf sie nicht erraten. Die Warteschlange muss einen App-Neustart überstehen und Einträge erst nach bewusster Bestätigung des Mitarbeiters entfernen. Das Öffnen des Android-Druckdialogs ist nicht gleichbedeutend mit physisch bestätigtem Druck.
 
 „Jeder Drucker“ kann nicht pauschal garantiert werden: Das hängt vom Druckermodell, unterstützten Drucksprachen und verfügbaren Android-Druckdiensten ab. Direkte WLAN-/Bluetooth-Protokolle werden nicht geraten oder ungeprüft implementiert. Die echte Druckerauswahl und Etikettenqualität müssen am konkreten Gerät getestet werden.
 
@@ -95,8 +97,10 @@ Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt
 - Fehlerhafter Cache wird sichtbar gemeldet und nicht überschrieben.
 - Erst nach Bestätigung werden Partnergruppen freigeschaltet.
 - Jede Gruppe kopiert die zugehörigen Paketnummern und öffnet das korrekte Geschäftskundenportal.
-- PDF/Bild aus dem Partnerprogramm kann an TRAKUNA übergeben werden.
-- Android Print Framework öffnet Druckerauswahl und druckt ein Testetikett über den installierten Dienst.
+- Mehrere Partneretiketten können nacheinander empfangen werden, ohne dass ältere Einträge überschrieben oder gelöscht werden.
+- Jedes Etikett ist einer Partnergruppe zugeordnet; bei fehlenden Metadaten erfolgt die Zuordnung ausdrücklich durch den Mitarbeiter.
+- Die Etikettenwarteschlange bleibt nach App-Neustart erhalten und wird nur nach bewusster Bestätigung geleert.
+- Android Print Framework öffnet die Druckerauswahl und gibt ein Testetikett über den installierten Dienst aus; die physische Ausgabe wird separat geprüft.
 - Alle Unit- und Instrumentierungstests sowie Build beziehen sich auf den exakten Commit.
 - Realer Pixel-, Portal- und Druckertest sind separat dokumentiert.
 
