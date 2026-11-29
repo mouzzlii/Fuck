@@ -338,8 +338,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 }
                             }
                             OutlinedButton(onClick = {
-                                persist(emptyList())
-                                status = "Sammelliste geleert."
+                                if (persist(emptyList())) status = "Sammelliste geleert."
                             }, modifier = Modifier.fillMaxWidth()) { Text("ABGESCHLOSSENE LISTE LEEREN") }
                         }
                     }
