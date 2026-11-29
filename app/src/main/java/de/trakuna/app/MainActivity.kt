@@ -61,9 +61,11 @@ class MainActivity : ComponentActivity() {
     private var incomingLabel by mutableStateOf<File?>(null)
     private var incomingLabelName by mutableStateOf("")
     private var printMessage by mutableStateOf("")
+    private var testMode by mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        testMode = getSharedPreferences("trakuna_settings_v2", Context.MODE_PRIVATE).getBoolean("test_mode", true)
         receivePartnerPrintJob(intent)
         setContent { BatchScanScreen() }
     }
@@ -74,8 +76,30 @@ class MainActivity : ComponentActivity() {
         receivePartnerPrintJob(intent)
     }
 
+    private fun setTestMode(enabled: Boolean) {
+        val saved = getSharedPreferences("trakuna_settings_v2", Context.MODE_PRIVATE)
+            .edit().putBoolean("test_mode", enabled).commit()
+        if (!saved) {
+            printMessage = "Einstellung konnte nicht gespeichert werden. Testmodus bleibt unverändert."
+            return
+        }
+        testMode = enabled
+        if (enabled) {
+            incomingLabel?.delete()
+            incomingLabel = null
+            incomingLabelName = ""
+            printMessage = "Testmodus aktiv: keine echten Partneraktionen oder Druckaufträge."
+        } else {
+            printMessage = "Livebetrieb aktiviert. Echte Partneraktionen sind jetzt möglich."
+        }
+    }
+
     private fun receivePartnerPrintJob(intent: Intent?) {
         if (intent == null) return
+        if (testMode) {
+            printMessage = "Testmodus aktiv: echte Partneretiketten werden nicht übernommen oder gedruckt."
+            return
+        }
         val uri = when (intent.action) {
             Intent.ACTION_SEND -> {
                 @Suppress("DEPRECATION")
@@ -158,6 +182,10 @@ class MainActivity : ComponentActivity() {
         }
     }
     private fun printLabel() {
+        if (testMode) {
+            printMessage = "Testmodus aktiv: echter Etikettendruck ist gesperrt."
+            return
+        }
         val file = incomingLabel ?: return
         val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
         manager.print("TRAKUNA – Partneretikett", object : PrintDocumentAdapter() {
@@ -193,6 +221,7 @@ class MainActivity : ComponentActivity() {
         var menu by remember { mutableStateOf(false) }
         var confirmed by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("") }
+        var confirmLiveMode by remember { mutableStateOf(false) }
         val grouped = ParcelBatchRules.groupByPartner(batch)
 
         fun persist(next: List<ParcelEntry>): Boolean {
