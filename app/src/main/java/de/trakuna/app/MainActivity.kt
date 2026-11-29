@@ -604,6 +604,9 @@ fun partnerUrl(provider: String): String = when (provider) {
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider(color = Gold)
                     Text("ETIKETTENWARTESCHLANGE", fontWeight = FontWeight.SemiBold, color = Gold)
+                    if (labelImportInProgress) {
+                        Text("Etiketten werden geprüft und vorbereitet …", style = MaterialTheme.typography.bodySmall)
+                    }
                     if (labelQueueError != null) {
                         Text("Etikettenwarteschlange geschützt: " + labelQueueError + ". Dateien werden nicht überschrieben.",
                             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -719,8 +722,8 @@ fun partnerUrl(provider: String): String = when (provider) {
                         TextButton(onClick = {
                             commitPendingLabels(pendingLabelPartner)
                             if (pendingLabelFiles.isEmpty()) pendingLabelPartner = ""
-                        }, enabled = pendingLabelPartner in ParcelBatchRules.providers && labelQueueError == null) {
-                            Text("ETIKETTEN VERSCHLÜSSELT ÜBERNEHMEN")
+                        }, enabled = pendingLabelPartner in ParcelBatchRules.providers && labelQueueError == null && !labelCommitInProgress) {
+                            Text(if (labelCommitInProgress) "ETIKETTEN WERDEN ÜBERNOMMEN …" else "ETIKETTEN VERSCHLÜSSELT ÜBERNEHMEN")
                         }
                     },
                     dismissButton = {
@@ -729,7 +732,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                             pendingLabelFiles = emptyList()
                             pendingLabelPartner = ""
                             printMessage = "Etikettenimport verworfen."
-                        }) { Text("VERWERFEN") }
+                        }, enabled = !labelCommitInProgress) { Text("VERWERFEN") }
                     }
                 )
             } else if (confirmRemoveLabel != null) {
