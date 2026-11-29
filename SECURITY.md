@@ -2,6 +2,8 @@
 
 ## TRAKUNA 2.0 – aktueller Sicherheitsrahmen (29.11.2026)
 
+- Testmodus ist bei Neuinstallation standardmäßig aktiv und blockiert externe Partneraktionen sowie die Übernahme/den Druck echter Partneretiketten.
+- Livebetrieb wird nur nach expliziter Bestätigung freigeschaltet; ein Moduswechsel setzt die Sammellistenbestätigung zurück.
 - Paketpartner wird vor dem Scan ausdrücklich gewählt; es gibt keine automatische Carrier-Zuordnung.
 - Die Sammelliste wird im Draft-Code lokal mit Android Keystore und AES-GCM verschlüsselt.
 - Cache-Lesefehler dürfen nicht als leere Liste erscheinen und dürfen vorhandene Daten nicht überschreiben.
