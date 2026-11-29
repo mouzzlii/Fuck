@@ -339,6 +339,16 @@ class MainActivity : ComponentActivity() {
         printingLabelId = entry.id
         printMessage = "Etikett wird sicher zum Drucken vorbereitet …"
         lifecycleScope.launch {
+            val parcelCheck = withContext(Dispatchers.IO) {
+                ParcelBatchStore(applicationContext).load().map { parcels ->
+                    parcels.any { it.id == entry.parcelEntryId && it.carrier == entry.partner }
+                }
+            }
+            if (parcelCheck.isFailure || parcelCheck.getOrDefault(false).not()) {
+                printingLabelId = null
+                printMessage = "Vor dem Druck muss das Etikett einem aktuellen Paket desselben Partners zugeordnet sein. Die Paketliste konnte gegebenenfalls nicht geprüft werden."
+                return@launch
+            }
             val decrypted = withContext(Dispatchers.IO) { labelQueueStore.decryptToCache(entry) }
             if (decrypted.isFailure) {
                 printingLabelId = null
