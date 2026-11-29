@@ -6,6 +6,8 @@ Die Anwendung ist Teil der [W-PHONE-Technologiewelt](https://github.com/mouzzlii
 
 ## Verbindlicher Ablauf
 
+TRAKUNA startet standardmäßig im **Testmodus**: Scannen, Sammeln und Gruppieren sind möglich, aber es werden keine Nummern kopiert, keine Partnerportale geöffnet und keine echten Partneretiketten übernommen oder gedruckt. Der Livebetrieb wird erst nach bewusster Bestätigung freigeschaltet. Ein Moduswechsel setzt die Listenbestätigung zurück.
+
 1. Paketpartner vor dem Scan ausdrücklich auswählen.
 2. Paketnummern nacheinander mit **Google Code Scanner** erfassen; manuelle Eingabe bleibt als Rückfall.
 3. Jedes Paket mit seiner Partnerzuordnung lokal in der verschlüsselten Sammelliste speichern.
