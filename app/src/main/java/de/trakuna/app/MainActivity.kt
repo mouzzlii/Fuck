@@ -192,7 +192,9 @@ class MainActivity : ComponentActivity() {
         var menu by remember { mutableStateOf(false) }
         var confirmed by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("") }
-fun persist(next: List<ParcelEntry>): Boolean {
+        val grouped = ParcelBatchRules.groupByPartner(batch)
+
+        fun persist(next: List<ParcelEntry>): Boolean {
     val saved = store.save(next)
     if (saved.isSuccess) {
         batch = next
@@ -227,11 +229,13 @@ fun partnerUrl(provider: String): String = when (provider) {
             "DPD" -> "https://business.dpd.at/"
             "GLS" -> "https://gls-group.com/AT/de/password-reset"
             "UPS" -> "https://www.campusship.ups.com/"
+            "DHL" -> "https://www.dhl.com/at-en/home/login.html"
+            "FedEx" -> "https://www.fedex.com/de-at/shipping-tools/online-shipping.html"
             else -> error("Unbekannter Paketpartner")
         }
 
         MaterialTheme(colorScheme = darkColorScheme(
-            primary = Gold, onPrimary = Night, secondary = Forest, onSecondary = TextMain,
+            primary = ElectricBlue, onPrimary = Color.White, secondary = Gold, onSecondary = Night,
             tertiary = Forest, background = Night, onBackground = TextMain,
             surface = Panel, onSurface = TextMain, surfaceVariant = Color(0xFF17291C),
             onSurfaceVariant = TextMuted, outline = Color(0xFF35523B)
@@ -243,6 +247,15 @@ fun partnerUrl(provider: String): String = when (provider) {
                     Text("PAKETE SAMMELN", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Gold)
                     Text("Mehrere Pakete scannen. Gemeinsam prüfen. Mit deiner Bestätigung übergeben.",
                         style = MaterialTheme.typography.bodyMedium)
+                    ExposedDropdownMenuBox(expanded = menu, onExpandedChange = { menu = !menu }) {
+                        OutlinedTextField(carrier.ifBlank { "Paketpartner auswählen" }, {}, Modifier.menuAnchor().fillMaxWidth(),
+                            readOnly = true, label = { Text("Zugehöriger Paketpartner") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menu) })
+                        ExposedDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            ParcelBatchRules.providers.forEach { p -> DropdownMenuItem(text = { Text(p) },
+                                onClick = { carrier = p; menu = false }) }
+                        }
+                    }
                     Button(onClick = {
                         try {
                             GmsBarcodeScanning.getClient(this@MainActivity).startScan()
@@ -262,16 +275,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                     }
                     OutlinedTextField(code, { code = it }, Modifier.fillMaxWidth(),
                         label = { Text("Paketnummer manuell eingeben") }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
-                    ExposedDropdownMenuBox(expanded = menu, onExpandedChange = { menu = !menu }) {
-                        OutlinedTextField(carrier.ifBlank { "Paketpartner auswählen" }, {}, Modifier.menuAnchor().fillMaxWidth(),
-                            readOnly = true, label = { Text("Zugehöriger Paketpartner") },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(menu) })
-                        ExposedDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            ParcelBatchRules.providers.forEach { p -> DropdownMenuItem(text = { Text(p) },
-                                onClick = { carrier = p; menu = false }) }
-                        }
-                    }
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters))
                     OutlinedButton(onClick = { addParcel(code) }, enabled = code.isNotBlank() && carrier in ParcelBatchRules.providers && storageError == null,
                         modifier = Modifier.fillMaxWidth()) { Text("MANUELL ZUR LISTE HINZUFÜGEN") }
                     HorizontalDivider(color = Gold)
@@ -315,7 +319,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                         }
                         if (!confirmed) {
                             Button(onClick = { confirmed = true; status = "Sammelliste bestätigt. Übergabe an Partner jetzt je Partnergruppe starten." },
-                                modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Night)) {
+                                modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Color.White)) {
                                 Text("LISTE PRÜFEN & ÜBERGABE BESTÄTIGEN")
                             }
                         } else {
