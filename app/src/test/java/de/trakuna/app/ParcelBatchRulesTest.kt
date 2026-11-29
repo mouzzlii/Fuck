@@ -78,7 +78,7 @@ class ParcelBatchRulesTest {
     @Test
     fun parserExtractsOnlyCompleteRecognizedCodesFromLabelText() {
         assertEquals("1Z9999999999999999", ParcelCodeRules.extract("Paketnummer: 1Z9999999999999999"))
-        assertEquals(null, ParcelCodeRules.extract("prefix1Z9999999999999999suffix"))
+        assertEquals(null, ParcelCodeRules.extract("prefixprefixprefix1Z9999999999999999suffixsuffixsuffix"))
     }
 
     @Test
