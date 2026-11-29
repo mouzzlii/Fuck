@@ -20,7 +20,8 @@ data class ParcelLabelEntry(
     val partner: String,
     val displayName: String,
     val fileName: String,
-    val createdAt: Long
+    val createdAt: Long,
+    val parcelEntryId: String? = null
 )
 
 class ParcelLabelQueueStore(context: Context) {
@@ -68,6 +69,19 @@ class ParcelLabelQueueStore(context: Context) {
         }
     }
 
+    fun assignParcel(entry: ParcelLabelEntry, parcel: ParcelEntry?): Result<List<ParcelLabelEntry>> = runCatching {
+        val existing = load().getOrThrow()
+        val stored = existing.firstOrNull { it.id == entry.id } ?: error("Etikett ist nicht mehr in der Warteschlange.")
+        require(parcel == null || parcel.carrier == stored.partner) {
+            "Etikett und Paket müssen demselben ausdrücklich ausgewählten Partner zugeordnet sein."
+        }
+        val next = existing.map {
+            if (it.id == stored.id) it.copy(parcelEntryId = parcel?.id) else it
+        }
+        save(next)
+        next
+    }
+
     fun decryptToCache(entry: ParcelLabelEntry): Result<File> = runCatching {
         val current = load().getOrThrow()
         val stored = current.firstOrNull { it.id == entry.id } ?: error("Etikett ist nicht mehr in der Warteschlange.")
@@ -111,6 +125,7 @@ class ParcelLabelQueueStore(context: Context) {
             require(entry.displayName.isNotBlank() && entry.displayName.length <= 120)
             require(entry.fileName == entry.id + ".enc")
             require(entry.createdAt > 0L)
+            require(entry.parcelEntryId == null || (entry.parcelEntryId.isNotBlank() && entry.parcelEntryId.length <= 64))
         }
     }
 
@@ -174,7 +189,7 @@ object ParcelLabelQueueCodec {
     private val decoder = JavaBase64.getUrlDecoder()
 
     fun encode(entries: List<ParcelLabelEntry>): String = entries.joinToString("\n") { entry ->
-        listOf(entry.id, entry.partner, entry.displayName, entry.fileName, entry.createdAt.toString())
+        listOf(entry.id, entry.partner, entry.displayName, entry.fileName, entry.createdAt.toString(), entry.parcelEntryId.orEmpty())
             .joinToString("|") { encoder.encodeToString(it.toByteArray(Charsets.UTF_8)) }
     }
 
@@ -183,9 +198,13 @@ object ParcelLabelQueueCodec {
         if (raw.isEmpty()) return emptyList()
         val entries = raw.split('\n').map { line ->
             val fields = line.split('|')
-            require(fields.size == 5)
+            require(fields.size == 5 || fields.size == 6)
             val values = fields.map { field -> String(decoder.decode(field), Charsets.UTF_8) }
-            ParcelLabelEntry(values[0], values[1], values[2], values[3], values[4].toLongOrNull() ?: error("Ungültiger Zeitstempel."))
+            ParcelLabelEntry(
+                values[0], values[1], values[2], values[3],
+                values[4].toLongOrNull() ?: error("Ungültiger Zeitstempel."),
+                values.getOrNull(5)?.takeIf { it.isNotBlank() }
+            )
         }
         require(entries.size <= ParcelLabelQueueStore.MAX_ITEMS)
         return entries
