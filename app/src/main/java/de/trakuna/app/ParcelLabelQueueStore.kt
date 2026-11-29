@@ -181,12 +181,7 @@ object ParcelLabelQueueCodec {
         val entries = raw.split('\n').map { line ->
             val fields = line.split('|')
             require(fields.size == 5)
-            val values = fields.map { field ->
-                val buffer = decoder.decode(field)
-                val bytes = ByteArray(buffer.remaining())
-                buffer.get(bytes)
-                String(bytes, Charsets.UTF_8)
-            }
+            val values = fields.map { field -> String(decoder.decode(field), Charsets.UTF_8) }
             ParcelLabelEntry(values[0], values[1], values[2], values[3], values[4].toLongOrNull() ?: error("Ungültiger Zeitstempel."))
         }
         require(entries.size <= ParcelLabelQueueStore.MAX_ITEMS)
