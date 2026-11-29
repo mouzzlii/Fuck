@@ -4,6 +4,12 @@
 
 TRAKUNA sammelt Pakete, übergibt bestätigte Paketgruppen an Geschäftskundenportale und leitet zurückgegebene Etiketten an den Android-Druckdienst weiter. Die App ersetzt keine Partnerprogramme.
 
+## 0. Testmodus und Livebetrieb
+
+TRAKUNA startet standardmäßig im **Testmodus**. In diesem Modus kannst du mehrere Pakete erfassen, die Liste prüfen und die Partnergruppen simulieren. Es werden keine Paketnummern kopiert, keine echten Geschäftskundenportale geöffnet und keine Partneretiketten übernommen oder gedruckt.
+
+Für einen echten Paketshop-Vorgang muss der Modusschalter bewusst auf Livebetrieb gestellt und der Warnhinweis bestätigt werden. Danach müssen alle Einträge erneut geprüft und die Sammelliste erneut bestätigt werden. Beim Zurückschalten in den Testmodus werden bereits übernommene Etiketten verworfen.
+
 ## 1. Pakete sammeln
 
 1. Den richtigen Paketpartner auswählen, bevor du scannst.
