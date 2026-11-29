@@ -45,7 +45,7 @@ class ParcelLabelQueueStore(context: Context) {
         val existing = load().getOrThrow()
         val duplicate = sourceToken?.let { token -> existing.firstOrNull { it.sourceToken == token } }
         if (duplicate != null) {
-            require(duplicate.partner == partner) { "Dieses Etikett wurde bereits einem anderen Partner zugeordnet." }
+            require(duplicate.partner == partner) { "Dieses Etikett ist bereits " + duplicate.partner + " zugeordnet." }
             return@runCatching existing
         }
         require(pdf.isFile && pdf.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder überschreitet 20 MB." }
