@@ -77,7 +77,8 @@ class MainActivity : ComponentActivity() {
         labelQueue = loadedQueue.getOrDefault(emptyList())
         labelQueueError = loadedQueue.exceptionOrNull()?.message
         if (labelQueueError != null) TrakunaDiagnostics.record(this, "label_queue_load_failed")
-        cacheDir.listFiles()?.filter { it.name.startsWith("trakuna-print-") || it.name.startsWith("partner-label-") }?.forEach { it.delete() }
+        // Decrypted print previews are disposable; pending imports are deliberately not swept here.
+        cacheDir.listFiles()?.filter { it.name.startsWith("trakuna-print-") }?.forEach { it.delete() }
         receivePartnerPrintJob(intent)
         setContent { BatchScanScreen() }
     }
@@ -98,9 +99,8 @@ class MainActivity : ComponentActivity() {
         }
         testMode = enabled
         if (enabled) {
-            pendingLabelFiles.forEach { it.file.delete() }
-            pendingLabelFiles = emptyList()
-            printMessage = "Testmodus aktiv: keine echten Partneraktionen oder Druckaufträge."
+            // Do not discard labels already received from a partner when changing modes.
+            printMessage = "Testmodus aktiv: keine neuen Partneraktionen oder Druckaufträge. Bereits empfangene Etiketten bleiben erhalten."
         } else {
             printMessage = "Livebetrieb aktiviert. Echte Partneraktionen sind jetzt möglich."
         }
@@ -540,7 +540,41 @@ fun partnerUrl(provider: String): String = when (provider) {
                             items(labelQueue, key = { it.id }) { label ->
                                 Card(shape = RoundedCornerShape(10.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        var parcelMenu by remember(label.id) { mutableStateOf(false) }
+                                        val linkedParcel = batch.firstOrNull { it.id == label.parcelEntryId }
+                                        val compatibleParcels = batch.filter { it.carrier == label.partner }
                                         Text(label.partner + " · " + label.displayName, fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            linkedParcel?.let { "Zugeordnet: " + it.code } ?: "Noch keinem einzelnen Paket zugeordnet.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (linkedParcel == null) Gold else TextMuted
+                                        )
+                                        Box {
+                                            TextButton(onClick = { parcelMenu = true }, enabled = !testMode && labelQueueError == null) {
+                                                Text("PAKET ZUORDNEN")
+                                            }
+                                            DropdownMenu(expanded = parcelMenu, onDismissRequest = { parcelMenu = false }) {
+                                                DropdownMenuItem(text = { Text("Zuordnung aufheben") }, onClick = {
+                                                    val updated = labelQueueStore.assignParcel(label, null)
+                                                    if (updated.isSuccess) labelQueue = updated.getOrThrow()
+                                                    else printMessage = "Zuordnung konnte nicht gespeichert werden."
+                                                    parcelMenu = false
+                                                })
+                                                compatibleParcels.forEach { parcel ->
+                                                    DropdownMenuItem(text = { Text(parcel.code) }, onClick = {
+                                                        val updated = labelQueueStore.assignParcel(label, parcel)
+                                                        if (updated.isSuccess) {
+                                                            labelQueue = updated.getOrThrow()
+                                                            printMessage = "Etikett wurde dem ausgewählten Paket zugeordnet."
+                                                        } else {
+                                                            TrakunaDiagnostics.record(this@MainActivity, "label_parcel_link_failed", updated.exceptionOrNull())
+                                                            printMessage = "Paketzuordnung konnte nicht sicher gespeichert werden."
+                                                        }
+                                                        parcelMenu = false
+                                                    })
+                                                }
+                                            }
+                                        }
                                         Text("Verschlüsselt gespeichert. Bleibt bis zu deiner ausdrücklichen Bestätigung erhalten.",
                                             style = MaterialTheme.typography.bodySmall, color = TextMuted)
                                         Button(onClick = { printLabel(label) }, enabled = !testMode && labelQueueError == null,
