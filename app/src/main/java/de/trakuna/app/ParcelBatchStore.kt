@@ -20,7 +20,7 @@ data class ParcelEntry(
 object ParcelBatchRules {
     val providers = listOf("Österreichische Post", "Hermes", "DPD", "GLS", "UPS", "DHL", "FedEx")
 
-    fun normalize(raw: String): String? = ShipmentRules.extractTrackingNumber(raw)
+    fun normalize(raw: String): String? = ParcelCodeRules.extract(raw)
 
     fun alreadyCollected(entries: List<ParcelEntry>, code: String): Boolean =
         entries.any { it.code.equals(code, ignoreCase = true) }
@@ -34,7 +34,7 @@ object ParcelBatchRules {
         require(entries.map { it.code.uppercase() }.distinct().size == entries.size) { "Die Sammelliste enthält doppelte Paketnummern." }
         entries.forEach {
             require(it.id.isNotBlank() && it.id.length <= 64) { "Ungültige Eintrags-ID." }
-            require(ShipmentRules.isValidTrackingNumber(it.code)) { "Ungültige Paketnummer." }
+            require(ParcelCodeRules.isValid(it.code)) { "Ungültige Paketnummer." }
             require(it.carrier in providers) { "Unbekannter Paketpartner." }
             require(it.createdAt > 0L) { "Ungültiger Erfassungszeitpunkt." }
         }
