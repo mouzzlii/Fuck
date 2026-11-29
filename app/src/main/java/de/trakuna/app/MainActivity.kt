@@ -112,36 +112,104 @@ class MainActivity : ComponentActivity() {
             printMessage = "Testmodus aktiv: echte Partneretiketten werden nicht übernommen oder gedruckt."
             return
         }
-        val uri = when (intent.action) {
+        if (labelQueueError != null) {
+            printMessage = "Etikettenwarteschlange ist fehlerhaft und wurde geschützt. Keine neuen Dateien werden übernommen."
+            return
+        }
+        if (pendingLabelFiles.isNotEmpty()) {
+            printMessage = "Bitte zuerst die bereits empfangenen Etiketten einem Partner zuordnen."
+            return
+        }
+        val uris = sharedLabelUris(intent)
+        if (uris.isEmpty()) return
+        if (uris.size > MAX_PENDING_LABEL_FILES) {
+            printMessage = "Maximal " + MAX_PENDING_LABEL_FILES + " Etiketten pro Teilen-Vorgang."
+            return
+        }
+        val imported = mutableListOf<PendingLabelFile>()
+        var totalBytes = 0L
+        for ((index, uri) in uris.withIndex()) {
+            val mime = contentResolver.getType(uri) ?: intent.type.orEmpty()
+            val declaredPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
+            val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}-$index" + if (declaredPdf) ".pdf" else ".img")
+            try {
+                copyBounded(uri, source)
+                require(source.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
+                val isPdf = declaredPdf || hasPdfSignature(source)
+                val printable = if (isPdf) {
+                    require(hasPdfSignature(source)) { "Die Datei besitzt keine gültige PDF-Signatur." }
+                    source
+                } else {
+                    require(mime.startsWith("image/", true) || isDecodableImage(source)) { "Nur PDF- oder Bildetiketten werden unterstützt." }
+                    imageToPdf(source).also { source.delete() }
+                }
+                totalBytes += printable.length()
+                require(totalBytes <= MAX_PENDING_LABEL_BYTES) { "Die Etikettenauswahl überschreitet 100 MB." }
+                imported += PendingLabelFile(printable, uri.lastPathSegment?.take(80) ?: printable.name)
+            } catch (error: Exception) {
+                TrakunaDiagnostics.record(this, "partner_label_import_failed", error)
+                source.delete()
+                printMessage = "Eine Etikettdatei konnte nicht übernommen werden: " + (error.message ?: "Datei nicht lesbar")
+            }
+        }
+        if (imported.isNotEmpty()) {
+            pendingLabelFiles = imported
+            printMessage = imported.size.toString() + " Etikettdatei(en) bereit. Bitte Partnerzuordnung bestätigen."
+        } else if (printMessage.isBlank()) {
+            printMessage = "Keine gültigen PDF- oder Bildetiketten empfangen."
+        }
+    }
+
+    private fun sharedLabelUris(intent: Intent): List<Uri> {
+        val clipUris = intent.clipData?.let { clip ->
+            (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+        }.orEmpty()
+        val shared = when (intent.action) {
             Intent.ACTION_SEND -> {
                 @Suppress("DEPRECATION")
-                intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.clipData?.getItemAt(0)?.uri
+                val single = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                listOfNotNull(single ?: clipUris.firstOrNull())
             }
-            Intent.ACTION_VIEW -> intent.data
-            else -> null
-        } ?: return
-        val mime = intent.type ?: contentResolver.getType(uri).orEmpty()
-        val declaredPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
-        val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}" + if (declaredPdf) ".pdf" else ".img")
-        try {
-            copyBounded(uri, source)
-            require(source.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
-            val isPdf = declaredPdf || hasPdfSignature(source)
-            val printable = if (isPdf) {
-                require(hasPdfSignature(source)) { "Die Datei besitzt keine gültige PDF-Signatur." }
-                source
+            Intent.ACTION_SEND_MULTIPLE -> {
+                @Suppress("DEPRECATION")
+                val multiple = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+                multiple + clipUris
+            }
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
+            else -> emptyList()
+        }
+        return shared.distinctBy { it.toString() }
+    }
+
+    private fun commitPendingLabels(partner: String) {
+        if (testMode || partner !in ParcelBatchRules.providers || labelQueueError != null) return
+        val completed = mutableListOf<PendingLabelFile>()
+        for (pending in pendingLabelFiles) {
+            val result = labelQueueStore.add(partner, pending.name, pending.file)
+            if (result.isSuccess) {
+                labelQueue = result.getOrThrow()
+                completed += pending
             } else {
-                require(mime.startsWith("image/", true) || isDecodableImage(source)) { "Nur PDF- oder Bildetiketten werden unterstützt." }
-                imageToPdf(source).also { source.delete() }
+                TrakunaDiagnostics.record(this, "label_queue_add_failed", result.exceptionOrNull())
+                printMessage = "Etikett konnte nicht sicher gespeichert werden: " + (result.exceptionOrNull()?.message ?: "Speicherfehler")
+                break
             }
-            incomingLabel?.takeIf { it != printable }?.delete()
-            incomingLabel = printable
-            incomingLabelName = uri.lastPathSegment?.take(80) ?: printable.name
-            printMessage = "Partneretikett übernommen. Druckvorschau und Etikettengröße vor dem Druck prüfen."
-        } catch (error: Exception) {
-            TrakunaDiagnostics.record(this, "partner_label_import_failed", error)
-            source.delete()
-            printMessage = "Etikett konnte nicht übernommen werden: ${error.message ?: "Datei nicht lesbar"}"
+        }
+        completed.forEach { it.file.delete() }
+        pendingLabelFiles = pendingLabelFiles.drop(completed.size)
+        if (pendingLabelFiles.isEmpty()) {
+            printMessage = completed.size.toString() + " Etikett(en) verschlüsselt in die Druckwarteschlange übernommen."
+        }
+    }
+
+    private fun removeLabel(entry: ParcelLabelEntry) {
+        val result = labelQueueStore.remove(entry)
+        if (result.isSuccess) {
+            labelQueue = result.getOrThrow()
+            printMessage = "Etikett nach deiner Bestätigung aus der Warteschlange entfernt."
+        } else {
+            TrakunaDiagnostics.record(this, "label_queue_remove_failed", result.exceptionOrNull())
+            printMessage = "Etikett blieb geschützt in der Warteschlange: " + (result.exceptionOrNull()?.message ?: "Fehler")
         }
     }
 
