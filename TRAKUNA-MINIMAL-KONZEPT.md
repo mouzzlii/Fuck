@@ -40,7 +40,15 @@ Die Hauptansicht enthält ausschließlich:
 
 Keine Tracking-Suche, kein Lagerbereich, keine Kunden-/Empfängerverwaltung, keine Statistik, keine unnötigen Dashboards oder zusätzliche Verwaltungsansichten.
 
-## 5. Cache und Datensicherheit
+## 5. Testbetrieb und Livebetrieb
+
+- **Testmodus ist bei Neuinstallation standardmäßig aktiv.** Mitarbeiter können scannen, manuell erfassen, die Liste prüfen und Partnergruppen simulieren.
+- Im Testmodus werden keine Paketnummern in die Zwischenablage kopiert, keine Geschäftskundenportale geöffnet und keine echten Partneretiketten übernommen oder gedruckt.
+- Livebetrieb ist nur über den sichtbaren Modusschalter und eine ausdrückliche Bestätigung möglich.
+- Ein Wechsel zwischen Test- und Livebetrieb setzt die Bestätigung der aktuellen Sammelliste zurück. Die Liste selbst bleibt erhalten und muss erneut geprüft und bestätigt werden.
+- Die Moduseinstellung wird lokal gespeichert. Bei fehlender Einstellung gilt Testmodus.
+
+## 6. Cache und Datensicherheit
 
 - Batch bleibt lokal auf dem Gerät; keine Cloud und keine Mehrgeräte-Synchronisierung.
 - Android Keystore und AES-GCM verschlüsseln die Sammelliste.
@@ -50,13 +58,13 @@ Keine Tracking-Suche, kein Lagerbereich, keine Kunden-/Empfängerverwaltung, kei
 - Batchgröße ist begrenzt; Einträge werden erst nach bewusster Bestätigung und Abschluss gelöscht.
 - Backup-/Wiederherstellungsfunktionen des alten Sendungsregisters werden nicht in die neue normale Oberfläche übernommen. Bestehende verschlüsselte Alt-Daten aus dem früheren Sendungsregister werden weder gelöscht noch migriert; der v2.0-Code greift nicht mehr darauf zu.
 
-## 6. Drucker
+## 7. Drucker
 
 Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt Partner-PDF/Bild über Android Share/View entgegen und nutzt Android Print Framework. WLAN oder Bluetooth werden durch installierte Android-Druckdienste bzw. Herstellertreiber bereitgestellt.
 
 „Jeder Drucker“ kann nicht pauschal garantiert werden: Das hängt vom Druckermodell, unterstützten Drucksprachen und verfügbaren Android-Druckdiensten ab. Direkte WLAN-/Bluetooth-Protokolle werden nicht geraten oder ungeprüft implementiert. Die echte Druckerauswahl und Etikettenqualität müssen am konkreten Gerät getestet werden.
 
-## 7. Ausdrücklich ausgeschlossen
+## 8. Ausdrücklich ausgeschlossen
 
 - Sendungsverfolgung, Tracking-Ansicht und Statusabfragen.
 - Eigenes Lagersystem und „Im Lager“-Modus; das wird separat entwickelt.
@@ -66,7 +74,7 @@ Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt
 - Cloud, Mehrgeräte-Synchronisierung und Mitarbeiterrollen.
 - Zweite kanonische Android-App oder zweite universelle Scan-Engine.
 
-## 8. W-PHONE-Ausrichtung
+## 9. W-PHONE-Ausrichtung
 
 - Originale W-Signatur und Originalsymbol unverändert übernehmen; keine Neuzeichnung oder Recolorierung.
 - Gold-Grün bleibt die offizielle W-Hauptvariante; Blau ist die W-Technologie-/Innovationsvariante und wird für TRAKUNA verwendet; Weiß ist die monochrome Kontrastvariante.
@@ -74,7 +82,7 @@ Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt
 - Ruhige, klare, mobile Oberfläche ohne überladene Menüs.
 - W-PHONE ist die übergeordnete Technologie- und Bedienvision; TRAKUNA bleibt die eigenständige Fachanwendung.
 
-## 9. Abnahmekriterien
+## 10. Abnahmekriterien
 
 - Google Code Scanner startet auf einem unterstützten Android-Gerät.
 - Paketpartner muss vor dem Scan ausgewählt sein.
@@ -91,7 +99,7 @@ Ein gemeinsamer Drucker soll die Etiketten aller Partner ausgeben. TRAKUNA nimmt
 - Alle Unit- und Instrumentierungstests sowie Build beziehen sich auf den exakten Commit.
 - Realer Pixel-, Portal- und Druckertest sind separat dokumentiert.
 
-## 10. Repository- und Statusregeln
+## 11. Repository- und Statusregeln
 
 Kanonischer Android-Quellcode liegt in [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck). Der aktuelle Draft [PR #36](https://github.com/mouzzlii/Fuck/pull/36) wird auf diesen Umfang angepasst. [Pakete-Scanner PR #6](https://github.com/mouzzlii/Pakete-Scanner/pull/6) dient nur als Referenz für den Ablauf und den CI-Testaufbau, nicht als zweites dauerhaftes Android-Hauptprojekt.
 
