@@ -530,6 +530,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 if (enabled) {
                                     setTestMode(true)
                                     confirmed = false
+                                    handledPartners = emptySet()
                                 } else {
                                     confirmLiveMode = true
                                 }
@@ -757,6 +758,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                     confirmButton = {
                         TextButton(onClick = {
                             confirmed = false
+                            handledPartners = emptySet()
                             setTestMode(false)
                             confirmLiveMode = false
                         }) { Text("LIVEBETRIEB AKTIVIEREN") }
