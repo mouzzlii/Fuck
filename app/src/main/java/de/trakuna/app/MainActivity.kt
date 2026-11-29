@@ -85,11 +85,12 @@ class MainActivity : ComponentActivity() {
             else -> null
         } ?: return
         val mime = intent.type ?: contentResolver.getType(uri).orEmpty()
-        val isPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
-        val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}" + if (isPdf) ".pdf" else ".img")
+        val declaredPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
+        val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}" + if (declaredPdf) ".pdf" else ".img")
         try {
             copyBounded(uri, source)
             require(source.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
+            val isPdf = declaredPdf || hasPdfSignature(source)
             val printable = if (isPdf) {
                 require(hasPdfSignature(source)) { "Die Datei besitzt keine gültige PDF-Signatur." }
                 source
