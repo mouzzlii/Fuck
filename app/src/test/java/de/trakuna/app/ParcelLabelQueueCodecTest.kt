@@ -9,7 +9,8 @@ class ParcelLabelQueueCodecTest {
     @Test
     fun roundTripsMultiplePartnerLabelsWithoutPlainMetadata() {
         val entries = ParcelBatchRules.providers.mapIndexed { index, partner ->
-            ParcelLabelEntry("id-$index", partner, "label-$index.pdf", "id-$index.enc", index + 1L)
+            ParcelLabelEntry("id-$index", partner, "label-$index.pdf", "id-$index.enc", index + 1L,
+                if (index == 0) "parcel-$index" else null)
         }
         val encoded = ParcelLabelQueueCodec.encode(entries)
         assertFalse(encoded.contains("label-0.pdf"))
@@ -19,7 +20,7 @@ class ParcelLabelQueueCodecTest {
     @Test
     fun rejectsMalformedQueueRowsAndTimestamps() {
         assertTrue(runCatching { ParcelLabelQueueCodec.decode("one|two") }.isFailure)
-        val fields = listOf("id", "GLS", "label.pdf", "id.enc", "not-a-time")
+        val fields = listOf("id", "GLS", "label.pdf", "id.enc", "not-a-time", "parcel-1")
             .joinToString("|") { java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(it.toByteArray(Charsets.UTF_8)) }
         assertTrue(runCatching { ParcelLabelQueueCodec.decode(fields) }.isFailure)
     }
