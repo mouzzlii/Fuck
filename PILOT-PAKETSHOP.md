@@ -9,7 +9,7 @@
 **Pilot bleibt Testbetrieb:** Nur erfundene Testdaten oder ausdrücklich freigegebene Testsendungen verwenden. Reale Partnerportale und Drucker erst nach Freigabe und Abnahme verwenden.
 
 
-**WLAN- und Drucker-Startanleitung:** [WLAN-STARTVORBEREITUNG.md](WLAN-STARTVORBEREITUNG.md) – Vorbereitung für die Android-Druckdienste und den ersten Paketshop-Test.
+**WLAN- und Drucker-Startanleitung:** [DRUCKER-START.md](DRUCKER-START.md) – Vorbereitung für die Android-Druckdienste und den ersten Paketshop-Test.
 
 
 Stand: 24. November 2026 · Testversion 1.53 (versionCode 54) · CI-Lauf 45293985061 erfolgreich (Debug-Testpaket)
