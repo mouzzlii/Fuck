@@ -170,21 +170,23 @@ class MainActivity : ComponentActivity() {
             try {
                 val mime = contentResolver.getType(uri) ?: defaultMime.orEmpty()
                 val declaredPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
-                source = File(cacheDir, "partner-label-" + UUID.randomUUID() + if (declaredPdf) ".pdf" else ".img")
-                copyBounded(uri, source)
-                require(source.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
-                val isPdf = declaredPdf || hasPdfSignature(source)
-                printable = if (isPdf) {
-                    require(hasPdfSignature(source)) { "Die Datei besitzt keine gültige PDF-Signatur." }
-                    source
+                val sourceFile = File(cacheDir, "partner-label-" + UUID.randomUUID() + if (declaredPdf) ".pdf" else ".img")
+                source = sourceFile
+                copyBounded(uri, sourceFile)
+                require(sourceFile.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
+                val isPdf = declaredPdf || hasPdfSignature(sourceFile)
+                val printableFile = if (isPdf) {
+                    require(hasPdfSignature(sourceFile)) { "Die Datei besitzt keine gültige PDF-Signatur." }
+                    sourceFile
                 } else {
-                    require(mime.startsWith("image/", true) || isDecodableImage(source)) { "Nur PDF- oder Bildetiketten werden unterstützt." }
-                    imageToPdf(source).also { source.delete() }
+                    require(mime.startsWith("image/", true) || isDecodableImage(sourceFile)) { "Nur PDF- oder Bildetiketten werden unterstützt." }
+                    imageToPdf(sourceFile).also { sourceFile.delete() }
                 }
-                val nextTotal = totalBytes + printable.length()
+                printable = printableFile
+                val nextTotal = totalBytes + printableFile.length()
                 require(nextTotal <= MAX_PENDING_LABEL_BYTES) { "Die Etikettenauswahl überschreitet 100 MB." }
                 totalBytes = nextTotal
-                imported += PendingLabelFile(printable, uri.lastPathSegment?.take(80) ?: printable.name)
+                imported += PendingLabelFile(printableFile, uri.lastPathSegment?.take(80) ?: printableFile.name)
                 printable = null
             } catch (error: Exception) {
                 TrakunaDiagnostics.record(this, "partner_label_import_failed", error)
