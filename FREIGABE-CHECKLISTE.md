@@ -21,6 +21,7 @@
 - [ ] Produktionsfreigabe erst nach vollständiger Geräte-/Portal-/Druckabnahme.
 
 - [ ] Neuinstallation startet im Testmodus.
+- [ ] Diagnoseprotokoll bleibt lokal/begrenzt und enthält keine Paketnummern, Namen, Portal-URLs oder Etiketteninhalte.
 - [ ] Testmodus simuliert Partnergruppen und öffnet kein Portal, kopiert keine Paketnummern und übernimmt/druckt keine echten Partneretiketten.
 - [ ] Livebetrieb erfordert sichtbaren Schalter plus ausdrückliche Warnbestätigung.
 - [ ] Wechsel zwischen Modi setzt die Listenbestätigung zurück.
