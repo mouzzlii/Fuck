@@ -1,5 +1,10 @@
 # TRAKUNA – Pilotpaket für den ersten Paketshop
 
+> **TRAKUNA 2.0 – neuer Pilotumfang (29.11.2026):** Der nachfolgende Pilottext enthält frühere Annahme-/Abhol-/Retourenabläufe. Für Version 2.0 gilt ausschließlich der Mehrfachscan- und Partnerübergabeablauf aus [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md). Keine Sendungsverfolgung, kein Lagersystem, keine Zebra-/DataWedge-Steuerung. Partnerumfang: Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx. Ein Paketpartner wird vor dem Scan ausgewählt; nach Bestätigung werden Paketnummern je Partner gruppiert an das Geschäftskundenportal übergeben. PDF/Bildetiketten gehen an TRAKUNA zurück und von dort über Android Print Framework zum Druckdienst.
+
+**Pilot bleibt Testbetrieb:** Nur erfundene Testdaten oder ausdrücklich freigegebene Testsendungen verwenden. Reale Partnerportale und Drucker erst nach Freigabe und Abnahme verwenden.
+
+
 **WLAN- und Startanleitung:** [WLAN-STARTVORBEREITUNG.md](WLAN-STARTVORBEREITUNG.md) – Vorbereitung für den ersten Start und den DataWedge-Test.
 
 
