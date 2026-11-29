@@ -27,6 +27,7 @@
 - [ ] Etiketten und Metadaten sind verschlüsselt und bleiben nach App-Neustart in der Warteschlange.
 - [ ] Druckdialog allein entfernt kein Etikett; Entfernung erfolgt erst nach ausdrücklicher Bestätigung.
 - [ ] Ein Etikett eines Partners überschreibt niemals ein anderes Etikett.
+- [ ] Limits werden eingehalten: maximal 20 MB je Etikett, 20 Dateien je Teilen-Vorgang, 100 Warteschlangeneinträge und 100 MB Gesamtgröße.
 - [ ] Livebetrieb erfordert sichtbaren Schalter plus ausdrückliche Warnbestätigung.
 - [ ] Wechsel zwischen Modi setzt die Listenbestätigung zurück.
 
