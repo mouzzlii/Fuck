@@ -61,8 +61,8 @@ Die Partnerauswahl erfolgt ausdrücklich pro Paket. Es gibt keine automatische C
 
 - Zielumfang und Code werden im Draft PR #36 konsolidiert.
 - Google Code Scanner, verschlüsselter Sammelcache, Partnergruppen, Android-Share-Eingang und Android-Druckpfad sind im Arbeitszweig angelegt.
-- Isolierte Kotlin-Prüfungen für Paketcodeparser, Batch-Codec/Partnergruppen, Etikettenwarteschlangen-Metadaten, AES-GCM/AAD-Integrität und datensparsames Diagnoseprotokoll wurden erfolgreich ausgeführt.
-- Der vollständige Android-/Gradle-Build sowie die Repository-Unit-/Instrumentierungstests sind noch nicht ausgeführt/nachgewiesen.
+- Isolierte Kotlin-Prüfungen erfolgreich: 12 Paketcodeparser-Prüfungen, Batch-Codec/Partnergruppen, Etikettenmetadaten inkl. Paket-/Import-ID, AES-GCM/AAD-Integrität und Manipulationsablehnung, vollständige gegenüber abgeschnittenen PDFs sowie Diagnoseprotokoll.
+- Diese isolierten Prüfungen ersetzen keinen Android-Build. Gradle-Build, Lint, Repository-Unit-Tests und Android-Keystore-Instrumentierung sind noch nicht ausgeführt/nachgewiesen. Für den aktuellen PR-Head meldet GitHub derzeit keine Actions-Checks; Status bleibt pending.
 - Noch kein Nachweis eines Tests auf dem echten Pixel, in einem realen Geschäftskundenportal oder mit einem physischen WLAN-/Bluetooth-Drucker.
 - Keine Produktionsfreigabe.
 
