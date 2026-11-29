@@ -68,7 +68,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
