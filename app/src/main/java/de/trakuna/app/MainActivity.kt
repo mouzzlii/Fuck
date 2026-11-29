@@ -152,7 +152,11 @@ class MainActivity : ComponentActivity() {
             printMessage = "Bitte zuerst den laufenden Etikettenimport abschließen."
             return
         }
-        val uris = sharedLabelUris(intent)
+        val uris = runCatching { sharedLabelUris(intent) }.getOrElse { error ->
+            TrakunaDiagnostics.record(this, "partner_label_share_intent_invalid", error)
+            printMessage = "Die geteilten Etiketten konnten nicht gelesen werden."
+            return
+        }
         if (uris.isEmpty()) return
         if (uris.size > MAX_PENDING_LABEL_FILES) {
             printMessage = "Maximal " + MAX_PENDING_LABEL_FILES + " Etiketten pro Teilen-Vorgang."
