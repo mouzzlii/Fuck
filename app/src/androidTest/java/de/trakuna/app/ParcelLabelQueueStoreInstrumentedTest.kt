@@ -33,7 +33,15 @@ class ParcelLabelQueueStoreInstrumentedTest {
 
         val secondStore = ParcelLabelQueueStore(context)
         assertEquals(added, secondStore.load().getOrThrow())
-        val printable = secondStore.decryptToCache(entry).getOrThrow()
+        val parcel = ParcelEntry("parcel-1", "Z4EIOR5P", "GLS", 1L)
+        val assigned = secondStore.assignParcel(entry, parcel).getOrThrow()
+        assertEquals("parcel-1", assigned.single().parcelEntryId)
+        assertTrue(secondStore.assignParcel(assigned.single(), parcel.copy(carrier = "Hermes")).isFailure)
+
+        val reopenedStore = ParcelLabelQueueStore(context)
+        val persisted = reopenedStore.load().getOrThrow()
+        assertEquals("parcel-1", persisted.single().parcelEntryId)
+        val printable = reopenedStore.decryptToCache(persisted.single()).getOrThrow()
         assertTrue(printable.readBytes().copyOfRange(0, 5).contentEquals("%PDF-".toByteArray(Charsets.US_ASCII)))
         assertEquals(0, secondStore.remove(entry).getOrThrow().size)
         assertFalse(encryptedFile.exists())
