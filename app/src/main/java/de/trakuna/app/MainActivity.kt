@@ -48,7 +48,6 @@ import java.util.UUID
 private val Forest = Color(0xFF0B3D24)
 private val Gold = Color(0xFFD6A53A)
 private val ElectricBlue = Color(0xFF397EAE)
-private val Copper = Color(0xFFAD704B)
 private val Night = Color(0xFF050B07)
 private val Panel = Color(0xFF0D1C12)
 private val TextMain = Color(0xFFF2F3EC)
@@ -193,8 +192,6 @@ class MainActivity : ComponentActivity() {
         var menu by remember { mutableStateOf(false) }
         var confirmed by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("") }
-        val grouped = ParcelBatchRules.groupByPartner(batch)
-
 fun persist(next: List<ParcelEntry>): Boolean {
     val saved = store.save(next)
     if (saved.isSuccess) {
