@@ -277,6 +277,28 @@ fun partnerUrl(provider: String): String = when (provider) {
                     Text("PAKETE SAMMELN", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Gold)
                     Text("Mehrere Pakete scannen. Gemeinsam prüfen. Mit deiner Bestätigung übergeben.",
                         style = MaterialTheme.typography.bodyMedium)
+                    Card(shape = RoundedCornerShape(12.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(if (testMode) "TESTMODUS AKTIV" else "LIVEBETRIEB",
+                                    color = if (testMode) Gold else ElectricBlue, fontWeight = FontWeight.Bold)
+                                Text(
+                                    if (testMode) "Keine echten Partneraktionen oder Druckaufträge."
+                                    else "Echte Geschäftskundenportale und Etikettendruck freigeschaltet.",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Switch(checked = testMode, onCheckedChange = { enabled ->
+                                if (enabled) {
+                                    setTestMode(true)
+                                    confirmed = false
+                                } else {
+                                    confirmLiveMode = true
+                                }
+                            })
+                        }
+                    }
                     ExposedDropdownMenuBox(expanded = menu, onExpandedChange = { menu = !menu }) {
                         OutlinedTextField(carrier.ifBlank { "Paketpartner auswählen" }, {}, Modifier.menuAnchor().fillMaxWidth(),
                             readOnly = true, label = { Text("Zugehöriger Paketpartner") },
@@ -358,14 +380,18 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 style = MaterialTheme.typography.bodySmall)
                             grouped.forEach { (partner, parcels) ->
                                 OutlinedButton(onClick = {
-                                    val numbers = parcels.joinToString("\n") { it.code }
-                                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clipboard.setPrimaryClip(ClipData.newPlainText("TRAKUNA – $partner", numbers))
-                                    status = "${parcels.size} Nummer(n) für $partner kopiert. Partnerportal wird geöffnet."
-                                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(partnerUrl(partner)))) }
-                                    catch (_: Exception) { status = "Portal nicht geöffnet; Nummern bleiben kopiert." }
+                                    if (testMode) {
+                                        status = "TESTMODUS: " + parcels.size + " Paket(e) für " + partner + " simuliert. Keine Nummern kopiert, kein Portal geöffnet."
+                                    } else {
+                                        val numbers = parcels.joinToString("\n") { it.code }
+                                        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("TRAKUNA – $partner", numbers))
+                                        status = "${parcels.size} Nummer(n) für $partner kopiert. Partnerportal wird geöffnet."
+                                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(partnerUrl(partner)))) }
+                                        catch (_: Exception) { status = "Portal nicht geöffnet; Nummern bleiben kopiert." }
+                                    }
                                 }, modifier = Modifier.fillMaxWidth()) {
-                                    Text("${partner} · ${parcels.size} Paket(e) übergeben")
+                                    Text(if (testMode) "$partner · ${parcels.size} Paket(e) simulieren" else "$partner · ${parcels.size} Paket(e) übergeben")
                                 }
                             }
                             OutlinedButton(onClick = {
@@ -376,7 +402,10 @@ fun partnerUrl(provider: String): String = when (provider) {
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider(color = Gold)
                     Text("PARTNERETIKETT DRUCKEN", fontWeight = FontWeight.SemiBold, color = Gold)
-                    if (incomingLabel != null) {
+                    if (testMode) {
+                        Text("Testmodus aktiv: Partneretiketten werden nicht übernommen oder gedruckt.",
+                            style = MaterialTheme.typography.bodySmall)
+                    } else if (incomingLabel != null) {
                         Text("Übernommen: $incomingLabelName", style = MaterialTheme.typography.bodySmall)
                         Button(onClick = { printLabel() }, modifier = Modifier.fillMaxWidth()) {
                             Text("DRUCKER AUSWÄHLEN & DRUCKEN")
@@ -389,6 +418,23 @@ fun partnerUrl(provider: String): String = when (provider) {
                     }, modifier = Modifier.fillMaxWidth()) { Text("DRUCKDIENSTE EINRICHTEN") }
                     if (printMessage.isNotBlank()) Text(printMessage, style = MaterialTheme.typography.bodySmall)
                 }
+            }
+            if (confirmLiveMode) {
+                AlertDialog(
+                    onDismissRequest = { confirmLiveMode = false },
+                    title = { Text("Livebetrieb aktivieren?") },
+                    text = { Text("Im Livebetrieb öffnet TRAKUNA echte Geschäftskundenportale, kopiert Paketnummern und ermöglicht den Druck echter Partneretiketten. Die aktuelle Sammelliste bleibt erhalten und muss nach dem Wechsel erneut geprüft und bestätigt werden.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirmed = false
+                            setTestMode(false)
+                            confirmLiveMode = false
+                        }) { Text("LIVEBETRIEB AKTIVIEREN") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmLiveMode = false }) { Text("IM TESTMODUS BLEIBEN") }
+                    }
+                )
             }
         }
     }
