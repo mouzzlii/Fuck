@@ -10,6 +10,8 @@
 - Cache-Lesefehler dürfen nicht als leere Liste erscheinen und dürfen vorhandene Daten nicht überschreiben.
 - Batch-Einträge werden vor dem Speichern auf Paketnummer, Partner, Duplikate und Größenlimits geprüft.
 - Eingehende Partneretiketten sind auf PDF/Bild begrenzt; Dateigrößen- und Signaturprüfung sind im Draft vorgesehen.
+- Partneretiketten und Warteschlangenmetadaten werden lokal mit Android Keystore/AES-GCM verschlüsselt. Druckdateien werden nur temporär entschlüsselt und aus dem Cache beim nächsten App-Start bereinigt.
+- Warteschlangeneinträge werden nicht nach Öffnen des Druckdialogs entfernt, sondern erst nach ausdrücklicher Bestätigung des Mitarbeiters.
 - Android-Backup bleibt deaktiviert; keine Cloud-Synchronisierung und keine direkte Netzwerk-API der App.
 - Alte verschlüsselte Sendungsregister-/Einzelcache-Präferenzen werden bei der Umstellung nicht gelöscht oder migriert; der v2.0-Code greift nicht mehr darauf zu.
 - Google Code Scanner nutzt die Google-Play-Services-Scanneroberfläche; TRAKUNA fordert keine Kamera-Berechtigung für einen eigenen Kamera-Preview-Pfad an.
