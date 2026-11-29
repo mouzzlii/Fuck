@@ -98,9 +98,10 @@ class MainActivity : ComponentActivity() {
         val pendingCandidates = cacheDir.listFiles()
             ?.filter { it.isFile && it.name.startsWith("partner-label-") && it.extension.equals("pdf", true) }
             .orEmpty()
+        // Restore every valid pending PDF. The 20-file limit applies to a single incoming share,
+        // never to recovery: valid files must not be deleted merely because a previous session left many.
         val validPending = pendingCandidates
             .filter { it.length() in 1L..MAX_LABEL_BYTES && runCatching { hasPdfSignature(it) }.getOrDefault(false) }
-            .take(MAX_PENDING_LABEL_FILES)
         val validPendingPaths = validPending.map { it.absolutePath }.toSet()
         pendingCandidates.filterNot { it.absolutePath in validPendingPaths }.forEach { it.delete() }
         pendingLabelFiles = validPending.map { PendingLabelFile(it, it.name) }
