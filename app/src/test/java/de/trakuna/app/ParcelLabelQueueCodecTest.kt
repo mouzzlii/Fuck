@@ -10,7 +10,8 @@ class ParcelLabelQueueCodecTest {
     fun roundTripsMultiplePartnerLabelsWithoutPlainMetadata() {
         val entries = ParcelBatchRules.providers.mapIndexed { index, partner ->
             ParcelLabelEntry("id-$index", partner, "label-$index.pdf", "id-$index.enc", index + 1L,
-                if (index == 0) "parcel-$index" else null)
+                if (index == 0) "parcel-$index" else null,
+                if (index == 0) "source-$index" else null)
         }
         val encoded = ParcelLabelQueueCodec.encode(entries)
         assertFalse(encoded.contains("label-0.pdf"))
