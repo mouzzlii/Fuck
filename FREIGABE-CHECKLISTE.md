@@ -33,6 +33,7 @@
 - [ ] Zugeordnete Pakete können nicht entfernt oder auf einen anderen Partner umgestellt werden, solange das Etikett in der Warteschlange liegt.
 - [ ] Sammelliste kann nicht geleert werden, solange Etiketten oder unzugeordnete Importdateien warten.
 - [ ] Vollständige unzugeordnete PDFs werden nach Neustart wiederhergestellt; unvollständige .part-Dateien nicht.
+- [ ] Wiederholter Import derselben wartenden Datei nach Neustart erzeugt keinen doppelten Warteschlangeneintrag.
 - [ ] Limits werden eingehalten: maximal 20 MB je Etikett, 20 Dateien je Teilen-Vorgang, 100 Warteschlangeneinträge und 100 MB Gesamtgröße.
 - [ ] Livebetrieb erfordert sichtbaren Schalter plus ausdrückliche Warnbestätigung.
 - [ ] Wechsel zwischen Modi setzt die Listenbestätigung zurück.
