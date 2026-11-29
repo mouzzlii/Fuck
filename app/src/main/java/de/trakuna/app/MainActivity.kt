@@ -51,7 +51,6 @@ private val Night = Color(0xFF050B07)
 private val Panel = Color(0xFF0D1C12)
 private val TextMain = Color(0xFFF2F3EC)
 private val TextMuted = Color(0xFFB4C0B5)
-private val ParcelBatchRules.providers = listOf("Österreichische Post", "Hermes", "DPD", "GLS", "UPS")
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
