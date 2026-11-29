@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
         val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}" + if (isPdf) ".pdf" else ".img")
         try {
             copyBounded(uri, source)
-            require(source.length() in 1..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
+            require(source.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
             val printable = if (isPdf) {
                 require(hasPdfSignature(source)) { "Die Datei besitzt keine gültige PDF-Signatur." }
                 source
