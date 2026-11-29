@@ -267,6 +267,17 @@ class MainActivity : ComponentActivity() {
             printMessage = "Druck ist im Testmodus oder bei einem Warteschlangenfehler gesperrt."
             return
         }
+        val parcelBatch = ParcelBatchStore(applicationContext).load().getOrElse {
+            printMessage = "Paketliste konnte nicht geprüft werden. Druck bleibt gesperrt."
+            return
+        }
+        val linkedParcel = parcelBatch.firstOrNull {
+            it.id == entry.parcelEntryId && it.carrier == entry.partner
+        }
+        if (linkedParcel == null) {
+            printMessage = "Vor dem Druck muss dieses Etikett eindeutig einem Paket desselben Partners zugeordnet sein."
+            return
+        }
         val decrypted = labelQueueStore.decryptToCache(entry)
         if (decrypted.isFailure) {
             TrakunaDiagnostics.record(this, "label_decrypt_failed", decrypted.exceptionOrNull())
@@ -541,7 +552,9 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 Card(shape = RoundedCornerShape(10.dp)) {
                                     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         var parcelMenu by remember(label.id) { mutableStateOf(false) }
-                                        val linkedParcel = batch.firstOrNull { it.id == label.parcelEntryId }
+                                        val linkedParcel = batch.firstOrNull {
+                                            it.id == label.parcelEntryId && it.carrier == label.partner
+                                        }
                                         val compatibleParcels = batch.filter { it.carrier == label.partner }
                                         Text(label.partner + " · " + label.displayName, fontWeight = FontWeight.SemiBold)
                                         Text(
@@ -577,7 +590,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                         }
                                         Text("Verschlüsselt gespeichert. Bleibt bis zu deiner ausdrücklichen Bestätigung erhalten.",
                                             style = MaterialTheme.typography.bodySmall, color = TextMuted)
-                                        Button(onClick = { printLabel(label) }, enabled = !testMode && labelQueueError == null,
+                                        Button(onClick = { printLabel(label) }, enabled = !testMode && labelQueueError == null && linkedParcel != null,
                                             modifier = Modifier.fillMaxWidth()) { Text("DRUCKEN") }
                                         OutlinedButton(onClick = { confirmRemoveLabel = label },
                                             enabled = !testMode && labelQueueError == null,
