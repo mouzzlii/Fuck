@@ -58,7 +58,8 @@ Die Partnerauswahl erfolgt ausdrücklich pro Paket. Es gibt keine automatische C
 
 - Zielumfang und Code werden im Draft PR #36 konsolidiert.
 - Google Code Scanner, verschlüsselter Sammelcache, Partnergruppen, Android-Share-Eingang und Android-Druckpfad sind im Arbeitszweig angelegt.
-- Der neu geänderte Kotlin-/Gradle-Stand muss erst den vollständigen GitHub-Build und die Unit-/Instrumentierungstests bestehen.
+- Isolierte Kotlin-Prüfungen für Paketcodeparser, Batch-Codec/Partnergruppen und datensparsames Diagnoseprotokoll wurden erfolgreich ausgeführt.
+- Der vollständige Android-/Gradle-Build sowie die Repository-Unit-/Instrumentierungstests sind noch nicht ausgeführt/nachgewiesen.
 - Noch kein Nachweis eines Tests auf dem echten Pixel, in einem realen Geschäftskundenportal oder mit einem physischen WLAN-/Bluetooth-Drucker.
 - Keine Produktionsfreigabe.
 
