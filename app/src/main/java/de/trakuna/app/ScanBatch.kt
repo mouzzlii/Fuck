@@ -103,7 +103,7 @@ object ScanBatchRules {
         session.entries.isNotEmpty() && session.entries.all {
             ShipmentRules.isValidTrackingNumber(it.trackingNumber) &&
                 !it.carrier.isNullOrBlank() &&
-                it.carrier.lowercase(java.util.Locale.ROOT) in supportedCarriers.keys &&
+                it.carrier?.lowercase(java.util.Locale.ROOT) in supportedCarriers.keys &&
                 it.assignmentSource != null
         }
 
