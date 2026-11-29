@@ -1,59 +1,62 @@
-# TRAKUNA – Paketshop mit möglichst wenigen Schritten
+# TRAKUNA 2.0 – Paketshop-Sammel- und Partnerübergabe
 
-TRAKUNA soll den Paketshop-Alltag vereinfachen. Die App konzentriert sich auf vier Vorgänge und läuft im aktuellen Zielbetrieb auf **einem Android-Smartphone**.
+TRAKUNA ist eine schlanke Android-Anwendung für Paketshops. Sie sammelt mehrere Pakete in einem lokalen Cache, lässt die Liste vor der Übergabe prüfen und vermittelt die Pakete gruppiert an die jeweiligen Geschäftskundenportale. Partneretiketten kommen zurück zu TRAKUNA und werden von dort an den Android-Druckdienst weitergegeben.
 
-## Die vier Kernvorgänge
+Die Anwendung ist Teil der W-PHONE-Technologiewelt. Die originale W-Signatur und ihre Primärfarbe bleiben unverändert; die Oberfläche verwendet die abgestimmten W-PHONE-Materialakzente.
 
-1. **Annahme** – Sendung für einen Kunden erfassen.
-2. **Abholung** – Sendung finden und tatsächliche Ausgabe dokumentieren.
-3. **Retoure** – Rücksendung erfassen.
-4. **Versand** – Sendung finden und tatsächliche Übergabe dokumentieren.
+## Verbindlicher Ablauf
 
-## So funktioniert der Kern
+1. Paketpartner vor dem Scan ausdrücklich auswählen.
+2. Paketnummern nacheinander mit **Google Code Scanner** erfassen; manuelle Eingabe bleibt als Rückfall.
+3. Jedes Paket mit seiner Partnerzuordnung lokal in der verschlüsselten Sammelliste speichern.
+4. Doppelte Codes abweisen; Partnerzuordnung je Eintrag korrigierbar halten.
+5. Die gesamte Liste prüfen und ausdrücklich bestätigen.
+6. TRAKUNA gruppiert die Pakete nach Partner. Für jede Gruppe werden die Nummern gemeinsam kopiert und das offizielle Geschäftskundenportal geöffnet.
+7. Das Partnerprogramm erstellt das Etikett. PDF/Bild wird über Android „Teilen“ an TRAKUNA zurückgegeben.
+8. TRAKUNA übergibt das Etikett über das Android Print Framework an den eingerichteten Druckdienst.
 
-- Barcode mit der Smartphone-Kamera scannen oder Sendungsnummer manuell eingeben.
-- Eindeutigen Paketdienst automatisch erkennen; sonst einmal manuell angeben.
-- Sendung lokal speichern und Duplikate verhindern.
-- Bei bestehenden Sendungen nur den nächsten zulässigen Status anzeigen und vor einer Statusänderung bestätigen.
-- Suche über Sendungsnummer, Empfänger oder Paketdienst.
+## Unterstützte Partner
 
-## Bewusst nicht Teil des einfachen Ablaufs
+- Österreichische Post
+- Hermes
+- DPD
+- GLS
+- UPS
+- DHL
+- FedEx
 
-- Keine Zebra-/DataWedge-Steuerung und kein externer Zebra-Broadcast-Scanpfad.
-- Keine Partner-App-Zuordnung, App-Auswahl oder automatische Übergabe.
-- Keine WLAN-/Gerätestatus-Dashboards, CSV-Exporte oder umfangreichen Verlaufs-/Bearbeitungsdialoge.
-- Keine Cloud, Mehrgeräte-Synchronisierung, Rollenverwaltung oder KI-Automationen.
+Die Partnerauswahl erfolgt ausdrücklich pro Paket. Es gibt keine automatische Carrier-Zuordnung und keine automatische Formularübermittlung in fremde Webseiten. Die Portalübergabe öffnet das Geschäftskundenportal und stellt die Paketnummern gruppiert in der Zwischenablage bereit.
 
-## Daten und Sicherheit
+## Bewusst ausgeschlossen
 
-- Sendungsdaten bleiben lokal und verschlüsselt.
-- Scan und manuelle Eingabe, Duplikatprüfung und sichere Statusübergänge bleiben erhalten.
-- Backup und Wiederherstellung bleiben verfügbar, damit Gerätewechsel oder Defekte nicht zum Datenverlust führen.
-- Bereits vorhandene archivierte Sendungen bleiben gespeichert und in der Suche sichtbar; eine separate Archivverwaltung ist nicht Teil der normalen Oberfläche.
-- Eine lokal dokumentierte Übergabe ist keine Bestätigung des Paketdienstes.
+- **Keine Sendungsverfolgung** und keine Tracking-Ansicht.
+- **Kein Lagersystem** und kein „Im Lager“-Modus. Ein Lagersystem wird separat entwickelt.
+- Keine Nachbildung der Partnerprogramme.
+- Keine automatische Buchung, Label-Erstellung oder Carrier-Statusbestätigung.
+- Keine Zebra-/DataWedge-Steuerung.
+- Keine Cloud und keine Mehrgeräte-Synchronisierung.
+- Keine zweite TRAKUNA-App oder zweite Scan-Engine.
 
-## Druck und Carrier-Portale
+## Cache, Datenschutz und Druck
 
-Ziel ist **ein gemeinsamer Etikettendrucker für alle unterstützten Paketdienste**, direkt vom Smartphone aus. Das ist noch nicht umgesetzt oder auf realer Hardware abgenommen. Es werden keine Carrier-APIs, Portalübergaben oder Druckbestätigungen vorgetäuscht. Vor einer Umsetzung müssen Druckermodell, unterstützte Protokolle und autorisierte Carrier-Abläufe geprüft werden.
+- Sammelliste lokal auf dem Android-Gerät; Verschlüsselung mit Android Keystore und AES-GCM.
+- Beschädigte oder nicht lesbare Daten werden als Fehler angezeigt und nicht stillschweigend durch eine leere Liste ersetzt.
+- Ein Drucker zur selben Zeit; unterschiedliche Partneretiketten werden über denselben Android-Druckpfad gedruckt.
+- WLAN oder Bluetooth funktionieren über einen passenden Android-Druckdienst bzw. Herstellertreiber. Eine Garantie für jedes beliebige Druckermodell wäre technisch nicht seriös.
+- Eingehende Partneretiketten werden auf PDF/Bild begrenzt; der Android-Druckdialog zeigt die verfügbare Druckerauswahl.
 
-## Entwicklungsstand
+## Repository-Zuordnung
 
-- Vereinfachungsarbeiten: [PR #36 – TRAKUNA auf den notwendigen Kern reduzieren](https://github.com/mouzzlii/Fuck/pull/36) (Draft, nicht gemergt).
-- Minimalumfang und Abnahmekriterien: [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md).
-- GitHub-Instrumentierung für Code-Stand `e737286` erfolgreich: [Run 46068641940](https://github.com/mouzzlii/Fuck/actions/runs/46068641940), einschließlich `:app:connectedDebugAndroidTest`.
-- Für den nachfolgenden Code-Commit `741f952` (korrigierter Speicherlimit-Hinweis) ist [Run 46069647978](https://github.com/mouzzlii/Fuck/actions/runs/46069647978) noch ausstehend.
-- Noch kein Test auf echtem Android-Gerät; Kamera-Scan, reale Shopabläufe und physischer Druck bleiben offen.
-- Kein echter Android-Gerätetest, keine Kamera-/Scanner-Abnahme und kein physischer Druckertest nachgewiesen.
-- PR #25 bleibt getrennt und unangetastet.
+- **Kanonisches Android-Projekt:** [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck) – vollständiger Kotlin-/Gradle-Quellcode.
+- **Aktueller Umsetzungszweig:** [PR #36](https://github.com/mouzzlii/Fuck/pull/36) – Draft; wird auf den neuen Mehrfachscan-/Partner-/Druckumfang angepasst.
+- [Pakete-Scanner PR #6](https://github.com/mouzzlii/Pakete-Scanner/pull/6) ist ein separater CI-/Verhaltensreferenzstand. Er ist nicht das zweite kanonische Android-Projekt und soll nicht dauerhaft parallel als App gepflegt werden.
 
-## Betriebs- und Sicherheitsunterlagen
+## Entwicklungsstatus
 
-- [Sicherheitsstatus und Produktionsfreigabe](SECURITY.md)
-- [Pilotpaket für den ersten Paketshop](PILOT-PAKETSHOP.md)
-- [Hardwareinventar des ersten Paketshops](HARDWARE-INVENTAR.md)
-- [Carrier-Integrationsrecherche](CARRIER-INTEGRATIONS.md)
-- [Freigabe-Checkliste](FREIGABE-CHECKLISTE.md)
-- [Betriebshandbuch](BETRIEBSHANDBUCH.md)
-- [TRAKUNA Multi-Carrier Gateway](https://github.com/mouzzlii/multi-carrier-gateway)
+- Zielumfang und Code werden im Draft PR #36 konsolidiert.
+- Google Code Scanner, verschlüsselter Sammelcache, Partnergruppen, Android-Share-Eingang und Android-Druckpfad sind im Arbeitszweig angelegt.
+- Der neu geänderte Kotlin-/Gradle-Stand muss erst den vollständigen GitHub-Build und die Unit-/Instrumentierungstests bestehen.
+- Noch kein Nachweis eines Tests auf dem echten Pixel, in einem realen Geschäftskundenportal oder mit einem physischen WLAN-/Bluetooth-Drucker.
+- Keine Produktionsfreigabe.
 
-**Produktregel:** Jede neue Funktion muss nachweislich einen der vier Kernvorgänge einfacher, sicherer oder zuverlässiger machen. Wenn sie nur zusätzliche Auswahl oder Verwaltung erzeugt, gehört sie nicht in den normalen Ablauf.
+**Produktregel:** TRAKUNA erledigt nur Sammeln, Prüfen, Partnerübergabe und Druckweiterleitung. Tracking und Lager bleiben draußen.
