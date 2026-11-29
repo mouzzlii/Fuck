@@ -1,6 +1,7 @@
 package de.trakuna.app
 
 import android.content.Context
+import java.io.File
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -44,6 +45,21 @@ class ParcelBatchStoreInstrumentedTest {
 
         assertTrue(result.isFailure)
         assertEquals("damaged-cache-value", prefs.getString("batch_aes_gcm_v1", null))
+    }
+
+    @Test
+    fun diagnosticsAreLocalAndNeverWriteParcelValuesOrExceptionMessages() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val log = File(context.filesDir, "trakuna-diagnostics.log")
+        log.delete()
+
+        TrakunaDiagnostics.record(context, "scanner_unavailable", IllegalStateException("Z4EIOR5P"))
+
+        val content = log.readText()
+        assertTrue(content.contains("scanner_unavailable"))
+        assertTrue(content.contains("IllegalStateException"))
+        assertFalse(content.contains("Z4EIOR5P"))
+        log.delete()
     }
 
 }
