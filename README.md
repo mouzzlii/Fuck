@@ -47,6 +47,7 @@ Die Partnerauswahl erfolgt ausdrücklich pro Paket. Es gibt keine automatische C
 - Ein Drucker zur selben Zeit; unterschiedliche Partneretiketten werden über denselben Android-Druckpfad gedruckt.
 - Mehrere Partneretiketten werden partnerbezogen verschlüsselt in einer lokalen **Druckwarteschlange** gesammelt (kein Paketlager/Bestandssystem); erst nach ausdrücklicher Bestätigung des tatsächlichen Ausdrucks wird ein Eintrag entfernt. Grenzen: 20 MB pro Etikett, 20 Dateien pro Teilen-Vorgang, 100 Einträge bzw. 100 MB Gesamtgröße.
 - Vor dem Druck muss jedes Etikett einem konkreten Paket derselben Partnergruppe zugeordnet werden. Die Zuordnung wird vor dem Druck erneut geprüft; die Sammelliste kann erst geleert werden, wenn die Etikettenwarteschlange abgeschlossen ist.
+- Wiederholte Übernahme derselben noch wartenden Importdatei nach einem App-Neustart erzeugt dank stabiler Import-ID keinen doppelten Warteschlangeneintrag.
 - WLAN oder Bluetooth funktionieren über einen passenden Android-Druckdienst bzw. Herstellertreiber. Eine Garantie für jedes beliebige Druckermodell wäre technisch nicht seriös.
 - Eingehende Partneretiketten werden auf PDF/Bild begrenzt; der Android-Druckdialog zeigt die verfügbare Druckerauswahl.
 
