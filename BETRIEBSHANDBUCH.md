@@ -35,11 +35,11 @@ Das Öffnen des Portals und Kopieren der Nummern ist keine automatische Buchung 
 Mehrere zurückgegebene PDF-/Bildetiketten können in einem Teilen-Vorgang übernommen werden. TRAKUNA fragt den zugehörigen Partner ab, wandelt Bilder bei Bedarf in PDF um und legt jedes Etikett verschlüsselt in der Warteschlange ab. Jedes Etikett kann einzeln gedruckt und nach dem tatsächlichen Ausdruck ausdrücklich bestätigt und entfernt werden. Ein geöffneter Druckdialog entfernt nichts.
 
 
-1. Im Partnerprogramm das Etikett als PDF oder Bild bereitstellen.
-2. Über Android „Teilen“ TRAKUNA auswählen (alternativ eine unterstützte PDF-/Bilddatei mit TRAKUNA öffnen).
-3. In TRAKUNA prüfen, ob das Etikett übernommen wurde.
-4. „Drucker auswählen & drucken“ antippen.
-5. Im Android-Druckdialog den eingerichteten Drucker wählen und Etikettengröße/Vorschau kontrollieren.
+1. Im Partnerprogramm ein oder mehrere Etiketten als PDF/Bild über Android „Teilen“ an TRAKUNA senden.
+2. TRAKUNA prüft die Dateien und fragt ausdrücklich nach dem zugehörigen Paketpartner.
+3. Die Etiketten werden einzeln verschlüsselt in die lokale Warteschlange übernommen.
+4. Beim gewünschten Eintrag „Drucken“ antippen und im Android-Druckdialog den eingerichteten Drucker sowie Etikettengröße/Vorschau kontrollieren.
+5. Erst nach dem tatsächlichen Ausdruck „Gedruckt bestätigen & entfernen“ wählen. Der Druckdialog allein entfernt keinen Eintrag.
 
 Ein WLAN- oder Bluetooth-Drucker muss über einen kompatiblen Android-Druckdienst bzw. Herstellertreiber eingerichtet sein. Nicht jedes Modell wird automatisch unterstützt. Ein erfolgreicher Druckdialog ist erst nach physischer Ausgabe des Etiketts ein bestätigter Druck.
 
