@@ -32,6 +32,8 @@ TRAKUNA erkennt den Paketpartner nicht automatisch. Die Auswahl vor dem Scan ist
 Das Öffnen des Portals und Kopieren der Nummern ist keine automatische Buchung und keine Bestätigung des Paketdienstes. Die externe Webseite muss vom Mitarbeiter bedient werden.
 
 ## 3. Etikett zurückgeben und drucken
+Mehrere zurückgegebene PDF-/Bildetiketten können in einem Teilen-Vorgang übernommen werden. TRAKUNA fragt den zugehörigen Partner ab, wandelt Bilder bei Bedarf in PDF um und legt jedes Etikett verschlüsselt in der Warteschlange ab. Jedes Etikett kann einzeln gedruckt und nach dem tatsächlichen Ausdruck ausdrücklich bestätigt und entfernt werden. Ein geöffneter Druckdialog entfernt nichts.
+
 
 1. Im Partnerprogramm das Etikett als PDF oder Bild bereitstellen.
 2. Über Android „Teilen“ TRAKUNA auswählen (alternativ eine unterstützte PDF-/Bilddatei mit TRAKUNA öffnen).
