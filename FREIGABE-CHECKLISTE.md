@@ -1,5 +1,28 @@
 # TRAKUNA – Freigabe-Checkliste für den echten Paketshop
 
+> **NEUER FREIGABESTAND – TRAKUNA 2.0 (29.11.2026):** Die nachfolgende Version-1.53-Checkliste ist historisch und darf nicht als Freigabe für 2.0 verwendet werden. Maßgeblich ist der aktuelle [Minimalumfang](TRAKUNA-MINIMAL-KONZEPT.md).
+
+## TRAKUNA 2.0 – aktuelle Abnahme
+
+- [ ] Aktueller Draft-Code kompiliert; Gradle-Build erfolgreich.
+- [ ] Unit-Tests einschließlich Batchregeln und Codec erfolgreich.
+- [ ] Android-Instrumentierung: verschlüsselter Batchspeicher bleibt nach Neustart erhalten; beschädigter Speicher wird nicht überschrieben.
+- [ ] Android-Lint und Manifest-Sicherheitsprüfungen erfolgreich.
+- [ ] APK auf dem echten Pixel installiert und gestartet.
+- [ ] Google Code Scanner funktioniert; EAN/UPC-Produktcodes werden nicht als Paketnummer übernommen.
+- [ ] Partner muss vor dem Scan gewählt werden; sieben Partner sind auswählbar.
+- [ ] Mehrfachscan, Duplikatprüfung, Partnerkorrektur und Bestätigung funktionieren.
+- [ ] Partnergruppen öffnen die richtigen Geschäftskundenportale und kopieren die zugehörigen Paketnummern.
+- [ ] PDF- und Bildetikett können aus dem Partnerprogramm an TRAKUNA geteilt werden.
+- [ ] WLAN-Drucker über Android-Druckdienst getestet.
+- [ ] Bluetooth-Drucker über Android-Druckdienst getestet.
+- [ ] Etikettenformat, Barcodequalität und physischer Ausdruck geprüft.
+- [ ] Kein Tracking und kein Lagerbereich in der Oberfläche.
+- [ ] Produktionsfreigabe erst nach vollständiger Geräte-/Portal-/Druckabnahme.
+
+**Status dieser Änderung:** Code ist im Draft-Zweig angelegt; der neue Build und die neuen Tests sind noch nicht als erfolgreich nachgewiesen. Kein echter Geräte- oder Druckertest behauptet.
+
+
 Stand: App-Version 1.53 (versionCode 54) · CI-Build 45293985061 erfolgreich (Debug-Testpaket; nicht produktiv signiert)
 
 Diese Liste trennt automatisiert prüfbare Softwarequalität von Nachweisen, die nur am echten Gerät, mit dem jeweiligen Paketdienst oder durch den Betreiber erbracht werden können. Ein leeres Feld bedeutet **nicht freigegeben**.
