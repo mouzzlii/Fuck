@@ -100,6 +100,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setTestMode(enabled: Boolean) {
+        if (labelImportInProgress || labelCommitInProgress || printingLabelId != null) {
+            printMessage = "Bitte den laufenden Etikettenvorgang zuerst abschließen."
+            return
+        }
         val saved = getSharedPreferences("trakuna_settings_v2", Context.MODE_PRIVATE)
             .edit().putBoolean("test_mode", enabled).commit()
         if (!saved) {
