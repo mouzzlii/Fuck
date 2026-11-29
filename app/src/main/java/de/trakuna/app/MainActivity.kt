@@ -251,7 +251,11 @@ fun addParcel(raw: String) {
         return
     }
     val normalized = ParcelBatchRules.normalize(raw).orEmpty()
-    if (normalized.isBlank()) { status = "Kein eindeutig verwendbarer Paketcode erkannt."; return }
+    if (normalized.isBlank()) {
+        TrakunaDiagnostics.record(this@MainActivity, "parcel_code_rejected")
+        status = "Kein eindeutig verwendbarer Paketcode erkannt."
+        return
+    }
     if (carrier !in ParcelBatchRules.providers) { status = "Bitte zuerst den richtigen Paketpartner auswählen."; return }
     if (ParcelBatchRules.alreadyCollected(batch, normalized)) { status = "Dieses Paket ist bereits in der Sammelliste."; return }
     if (batch.size >= ParcelBatchRules.MAX_ITEMS) { status = "Die Sammelliste ist auf " + ParcelBatchRules.MAX_ITEMS + " Pakete begrenzt."; return }
