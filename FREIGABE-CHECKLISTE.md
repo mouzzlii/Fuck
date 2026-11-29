@@ -25,6 +25,8 @@
 - [ ] Testmodus simuliert Partnergruppen und öffnet kein Portal, kopiert keine Paketnummern und übernimmt/druckt keine echten Partneretiketten.
 - [ ] Mehrere Etikettdateien eines Partners können in einem Teilen-Vorgang übernommen werden.
 - [ ] Etiketten und Metadaten sind verschlüsselt und bleiben nach App-Neustart in der Warteschlange.
+- [ ] Jedes Etikett kann ausdrücklich einem einzelnen Paket desselben Partners zugeordnet werden.
+- [ ] Ohne gültige Paketzuordnung bleibt der Druck gesperrt; veraltete Zuordnungen werden ebenfalls blockiert.
 - [ ] Druckdialog allein entfernt kein Etikett; Entfernung erfolgt erst nach ausdrücklicher Bestätigung.
 - [ ] Ein Etikett eines Partners überschreibt niemals ein anderes Etikett.
 - [ ] Limits werden eingehalten: maximal 20 MB je Etikett, 20 Dateien je Teilen-Vorgang, 100 Warteschlangeneinträge und 100 MB Gesamtgröße.
