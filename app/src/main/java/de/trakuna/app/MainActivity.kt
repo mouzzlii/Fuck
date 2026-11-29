@@ -130,8 +130,8 @@ class MainActivity : ComponentActivity() {
             printMessage = "Etikettenwarteschlange ist fehlerhaft und wurde geschützt. Keine neuen Dateien werden übernommen."
             return
         }
-        if (pendingLabelFiles.isNotEmpty()) {
-            printMessage = "Bitte zuerst die bereits empfangenen Etiketten einem Partner zuordnen."
+        if (labelImportInProgress || labelCommitInProgress || pendingLabelFiles.isNotEmpty()) {
+            printMessage = "Bitte zuerst den laufenden Etikettenimport abschließen."
             return
         }
         val uris = sharedLabelUris(intent)
@@ -140,12 +140,34 @@ class MainActivity : ComponentActivity() {
             printMessage = "Maximal " + MAX_PENDING_LABEL_FILES + " Etiketten pro Teilen-Vorgang."
             return
         }
+        val defaultMime = intent.type
+        labelImportInProgress = true
+        printMessage = "Etiketten werden geprüft und vorbereitet …"
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { importSharedLabels(uris, defaultMime) }
+            labelImportInProgress = false
+            if (testMode) {
+                result.files.forEach { it.file.delete() }
+                printMessage = "Testmodus wurde aktiviert. Der Etikettenimport wurde verworfen."
+                return@launch
+            }
+            pendingLabelFiles = result.files
+            printMessage = when {
+                result.files.isEmpty() -> "Keine gültigen PDF- oder Bildetiketten empfangen."
+                result.failures > 0 -> result.files.size.toString() + " Etikett(e) bereit; " + result.failures + " Datei(en) wurden abgewiesen."
+                else -> result.files.size.toString() + " Etikettdatei(en) bereit. Bitte Partnerzuordnung bestätigen."
+            }
+        }
+    }
+
+    private fun importSharedLabels(uris: List<Uri>, defaultMime: String?): LabelImportResult {
         val imported = mutableListOf<PendingLabelFile>()
         var totalBytes = 0L
+        var failures = 0
         for ((index, uri) in uris.withIndex()) {
-            val mime = contentResolver.getType(uri) ?: intent.type.orEmpty()
+            val mime = contentResolver.getType(uri) ?: defaultMime.orEmpty()
             val declaredPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
-            val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}-$index" + if (declaredPdf) ".pdf" else ".img")
+            val source = File(cacheDir, "partner-label-" + UUID.randomUUID() + if (declaredPdf) ".pdf" else ".img")
             try {
                 copyBounded(uri, source)
                 require(source.length() in 1L..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
@@ -163,15 +185,10 @@ class MainActivity : ComponentActivity() {
             } catch (error: Exception) {
                 TrakunaDiagnostics.record(this, "partner_label_import_failed", error)
                 source.delete()
-                printMessage = "Eine Etikettdatei konnte nicht übernommen werden: " + (error.message ?: "Datei nicht lesbar")
+                failures++
             }
         }
-        if (imported.isNotEmpty()) {
-            pendingLabelFiles = imported
-            printMessage = imported.size.toString() + " Etikettdatei(en) bereit. Bitte Partnerzuordnung bestätigen."
-        } else if (printMessage.isBlank()) {
-            printMessage = "Keine gültigen PDF- oder Bildetiketten empfangen."
-        }
+        return LabelImportResult(imported, failures)
     }
 
     private fun sharedLabelUris(intent: Intent): List<Uri> {
