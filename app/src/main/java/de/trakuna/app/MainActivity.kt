@@ -89,8 +89,16 @@ class MainActivity : ComponentActivity() {
         labelQueue = loadedQueue.getOrDefault(emptyList())
         labelQueueError = loadedQueue.exceptionOrNull()?.message
         if (labelQueueError != null) TrakunaDiagnostics.record(this, "label_queue_load_failed")
-        // Decrypted print previews are disposable; pending imports are deliberately not swept here.
+        // Decrypted print previews are disposable; pending partner files are restored for explicit assignment.
         cacheDir.listFiles()?.filter { it.name.startsWith("trakuna-print-") }?.forEach { it.delete() }
+        pendingLabelFiles = cacheDir.listFiles()
+            ?.filter { it.isFile && it.name.startsWith("partner-label-") && it.length() in 1L..MAX_LABEL_BYTES }
+            ?.take(MAX_PENDING_LABEL_FILES)
+            ?.map { PendingLabelFile(it, it.name) }
+            .orEmpty()
+        if (pendingLabelFiles.isNotEmpty()) {
+            printMessage = pendingLabelFiles.size.toString() + " nicht zugeordnete Etikettdatei(en) aus vorheriger Sitzung wiederhergestellt."
+        }
         receivePartnerPrintJob(intent)
         setContent { BatchScanScreen() }
     }
