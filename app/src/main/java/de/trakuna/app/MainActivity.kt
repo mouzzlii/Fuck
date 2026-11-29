@@ -47,6 +47,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
@@ -309,10 +310,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun hasPdfSignature(file: File): Boolean = FileInputStream(file).use { input ->
-        val header = ByteArray(5)
-        input.read(header) == 5 && header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))
-    }
+    private fun hasPdfSignature(file: File): Boolean = runCatching {
+        if (!file.isFile || file.length() < 12L) return@runCatching false
+        RandomAccessFile(file, "r").use { input ->
+            val header = ByteArray(5)
+            input.readFully(header)
+            if (!header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))) return@use false
+            val tailLength = minOf(2048L, input.length()).toInt()
+            input.seek(input.length() - tailLength)
+            val tail = ByteArray(tailLength)
+            input.readFully(tail)
+            String(tail, Charsets.ISO_8859_1).contains("%%EOF")
+        }
+    }.getOrDefault(false)
 
     private fun isDecodableImage(file: File): Boolean {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
