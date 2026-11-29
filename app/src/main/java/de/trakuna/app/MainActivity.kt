@@ -235,14 +235,14 @@ fun partnerUrl(provider: String): String = when (provider) {
 
         MaterialTheme(colorScheme = darkColorScheme(
             primary = Gold, onPrimary = Night, secondary = Forest, onSecondary = TextMain,
-            tertiary = ElectricBlue, background = Night, onBackground = TextMain,
+            tertiary = Forest, background = Night, onBackground = TextMain,
             surface = Panel, onSurface = TextMain, surfaceVariant = Color(0xFF17291C),
             onSurfaceVariant = TextMuted, outline = Color(0xFF35523B)
         )) {
             Surface(Modifier.fillMaxSize(), color = Night) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Image(painter = painterResource(id = R.drawable.w_signature), contentDescription = "W-Signatur – Original", contentScale = ContentScale.Fit, modifier = Modifier.height(48.dp).fillMaxWidth())
-                Text("TRAKUNA", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Gold)
+                Text("TRAKUNA", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = ElectricBlue)
                     Text("PAKETE SAMMELN", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Gold)
                     Text("Mehrere Pakete scannen. Gemeinsam prüfen. Mit deiner Bestätigung übergeben.",
                         style = MaterialTheme.typography.bodyMedium)
