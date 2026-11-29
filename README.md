@@ -42,6 +42,7 @@ Die Partnerauswahl erfolgt ausdrücklich pro Paket. Es gibt keine automatische C
 ## Cache, Datenschutz und Druck
 
 - Sammelliste lokal auf dem Android-Gerät; Verschlüsselung mit Android Keystore und AES-GCM.
+- Begrenztes lokales Diagnoseprotokoll nur für Fehlerereignisse; keine Paketnummern, Namen, Portal-URLs oder Etiketteninhalte und keine Übertragung ins Netz.
 - Beschädigte oder nicht lesbare Daten werden als Fehler angezeigt und nicht stillschweigend durch eine leere Liste ersetzt.
 - Ein Drucker zur selben Zeit; unterschiedliche Partneretiketten werden über denselben Android-Druckpfad gedruckt.
 - WLAN oder Bluetooth funktionieren über einen passenden Android-Druckdienst bzw. Herstellertreiber. Eine Garantie für jedes beliebige Druckermodell wäre technisch nicht seriös.
