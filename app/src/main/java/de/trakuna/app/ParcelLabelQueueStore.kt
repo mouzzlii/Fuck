@@ -61,7 +61,9 @@ class ParcelLabelQueueStore(context: Context) {
             save(next)
             next
         } catch (error: Exception) {
-            destination.delete()
+            if (!destination.delete() && destination.exists()) {
+                TrakunaDiagnostics.record(appContext, "label_file_rollback_failed")
+            }
             throw error
         }
     }
@@ -88,7 +90,8 @@ class ParcelLabelQueueStore(context: Context) {
         val stored = existing.firstOrNull { it.id == entry.id } ?: error("Etikett wurde bereits entfernt.")
         val next = existing.filterNot { it.id == entry.id }
         save(next)
-        File(labelDir, stored.fileName).delete()
+        val file = File(labelDir, stored.fileName)
+        if (!file.delete() && file.exists()) TrakunaDiagnostics.record(appContext, "label_file_delete_failed")
         next
     }
 
