@@ -19,7 +19,7 @@ class ParcelLabelQueueStoreInstrumentedTest {
         val prefs = context.getSharedPreferences("trakuna_label_queue_v1", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         val source = File(context.cacheDir, "test-label-source.pdf")
-        FileOutputStream(source).use { it.write("%PDF-1.4\nTRAKUNA TEST LABEL".toByteArray(Charsets.US_ASCII)) }
+        FileOutputStream(source).use { it.write("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF".toByteArray(Charsets.US_ASCII)) }
 
         val firstStore = ParcelLabelQueueStore(context)
         val added = firstStore.add("GLS", "GLS-Testetikett.pdf", source, source.name).getOrThrow()
