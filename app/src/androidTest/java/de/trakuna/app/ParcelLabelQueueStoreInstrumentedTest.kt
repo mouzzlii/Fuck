@@ -22,8 +22,10 @@ class ParcelLabelQueueStoreInstrumentedTest {
         FileOutputStream(source).use { it.write("%PDF-1.4\nTRAKUNA TEST LABEL".toByteArray(Charsets.US_ASCII)) }
 
         val firstStore = ParcelLabelQueueStore(context)
-        val added = firstStore.add("GLS", "GLS-Testetikett.pdf", source).getOrThrow()
+        val added = firstStore.add("GLS", "GLS-Testetikett.pdf", source, source.name).getOrThrow()
         assertEquals(1, added.size)
+        val repeated = firstStore.add("GLS", "GLS-Testetikett.pdf", source, source.name).getOrThrow()
+        assertEquals(added, repeated)
         val entry = added.single()
         val rawMetadata = prefs.getString("queue_aes_gcm_v1", "").orEmpty()
         assertFalse(rawMetadata.contains("GLS-Testetikett.pdf"))
