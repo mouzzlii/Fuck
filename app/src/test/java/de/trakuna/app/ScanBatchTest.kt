@@ -138,7 +138,7 @@ class ScanBatchTest {
         var session = ScanBatchSession()
         var first: ScanBatchEntry? = null
         repeat(ScanBatchRules.MAX_ENTRIES) { index ->
-            val number = (10_000_000_000_000_000_000L + index).toString()
+            val number = (1_000_000_000_000_000_000L + index).toString()
             val result = ScanBatchRules.add(session, number) as ScanBatchResult.Added
             if (index == 0) first = result.entry
             session = result.session
