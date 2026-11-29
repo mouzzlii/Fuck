@@ -47,16 +47,17 @@ class ParcelLabelQueueStore(context: Context) {
         val currentBytes = existing.sumOf { File(labelDir, it.fileName).length() }
         require(currentBytes + pdf.length() <= MAX_TOTAL_BYTES) { "Etikettenwarteschlange überschreitet 100 MB." }
         val id = UUID.randomUUID().toString()
+        val createdAt = System.currentTimeMillis()
         val fileName = id + ".enc"
         val destination = File(labelDir, fileName)
         try {
-            val encryptedBytes = encryptBytes(pdf.readBytes())
+            val encryptedBytes = encryptBytes(pdf.readBytes(), aadFor(id, partner, createdAt))
             FileOutputStream(destination).use { output ->
                 output.write(encryptedBytes)
                 output.fd.sync()
             }
             val safeName = displayName.filter { it.isLetterOrDigit() || it in " ._-()[]" }.take(120).ifBlank { "Partneretikett.pdf" }
-            val next = existing + ParcelLabelEntry(id, partner, safeName, fileName, System.currentTimeMillis())
+            val next = existing + ParcelLabelEntry(id, partner, safeName, fileName, createdAt)
             save(next)
             next
         } catch (error: Exception) {
@@ -69,7 +70,7 @@ class ParcelLabelQueueStore(context: Context) {
         val current = load().getOrThrow()
         val stored = current.firstOrNull { it.id == entry.id } ?: error("Etikett ist nicht mehr in der Warteschlange.")
         val encrypted = File(labelDir, stored.fileName).readBytes()
-        val plain = decryptBytes(encrypted)
+        val plain = decryptBytes(encrypted, aadFor(stored.id, stored.partner, stored.createdAt))
         require(plain.size in 1..MAX_LABEL_BYTES.toInt()) { "Entschlüsseltes Etikett ist ungültig oder zu groß." }
         require(plain.size >= 5 && plain.copyOfRange(0, 5).contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))) {
             "Entschlüsseltes Etikett besitzt keine PDF-Signatur."
@@ -115,22 +116,26 @@ class ParcelLabelQueueStore(context: Context) {
         input.read(header) == 5 && header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))
     }
 
+    private fun aadFor(id: String, partner: String, createdAt: Long): ByteArray = "$id|$partner|$createdAt".toByteArray(Charsets.UTF_8)
+
     private fun encryptText(value: String): String = Base64.encodeToString(encryptBytes(value.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
     private fun decryptText(value: String): String = String(decryptBytes(Base64.decode(value, Base64.NO_WRAP)), Charsets.UTF_8)
 
-    private fun encryptBytes(plain: ByteArray): ByteArray {
+    private fun encryptBytes(plain: ByteArray, aad: ByteArray? = null): ByteArray {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())
+        aad?.let { cipher.updateAAD(it) }
         val encrypted = cipher.doFinal(plain)
         return cipher.iv + encrypted
     }
 
-    private fun decryptBytes(payload: ByteArray): ByteArray {
+    private fun decryptBytes(payload: ByteArray, aad: ByteArray? = null): ByteArray {
         require(payload.size >= IV_BYTES + TAG_BYTES) { "Verschlüsselte Etikettendaten sind beschädigt." }
         val iv = payload.copyOfRange(0, IV_BYTES)
         val encrypted = payload.copyOfRange(IV_BYTES, payload.size)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
+        aad?.let { cipher.updateAAD(it) }
         return cipher.doFinal(encrypted)
     }
 
