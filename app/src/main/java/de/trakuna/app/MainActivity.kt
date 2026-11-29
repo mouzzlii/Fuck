@@ -674,8 +674,9 @@ fun partnerUrl(provider: String): String = when (provider) {
                                             color = if (linkedParcel == null) Gold else TextMuted
                                         )
                                         Box {
-                                            TextButton(onClick = { parcelMenu = true }, enabled = !testMode && labelQueueError == null) {
-                                                Text("PAKET ZUORDNEN")
+                                            TextButton(onClick = { parcelMenu = true },
+                                                enabled = !testMode && labelQueueError == null && compatibleParcels.isNotEmpty()) {
+                                                Text(if (compatibleParcels.isEmpty()) "KEIN PASSENDES PAKET" else "PAKET ZUORDNEN")
                                             }
                                             DropdownMenu(expanded = parcelMenu, onDismissRequest = { parcelMenu = false }) {
                                                 DropdownMenuItem(text = { Text("Zuordnung aufheben") }, onClick = {
