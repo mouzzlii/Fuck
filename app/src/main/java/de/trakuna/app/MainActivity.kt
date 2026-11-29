@@ -256,7 +256,7 @@ class MainActivity : ComponentActivity() {
                     var completed = 0
                     var failure: Throwable? = null
                     for (item in pending) {
-                        val saved = labelQueueStore.add(partner, item.name, item.file)
+                        val saved = labelQueueStore.add(partner, item.name, item.file, item.file.name)
                         if (saved.isSuccess) {
                             current = saved.getOrThrow()
                             completed++
