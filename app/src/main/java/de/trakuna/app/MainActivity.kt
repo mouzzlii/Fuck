@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
         val saved = getSharedPreferences("trakuna_settings_v2", Context.MODE_PRIVATE)
             .edit().putBoolean("test_mode", enabled).commit()
         if (!saved) {
+            TrakunaDiagnostics.record(this, "test_mode_persist_failed")
             printMessage = "Einstellung konnte nicht gespeichert werden. Testmodus bleibt unverändert."
             return
         }
@@ -127,6 +128,7 @@ class MainActivity : ComponentActivity() {
             incomingLabelName = uri.lastPathSegment?.take(80) ?: printable.name
             printMessage = "Partneretikett übernommen. Druckvorschau und Etikettengröße vor dem Druck prüfen."
         } catch (error: Exception) {
+            TrakunaDiagnostics.record(this, "partner_label_import_failed", error)
             source.delete()
             printMessage = "Etikett konnte nicht übernommen werden: ${error.message ?: "Datei nicht lesbar"}"
         }
@@ -205,7 +207,10 @@ class MainActivity : ComponentActivity() {
                     }
                     if (cancellationSignal.isCanceled) callback.onWriteCancelled()
                     else callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
-                } catch (e: Exception) { callback.onWriteFailed(e.message) }
+                } catch (e: Exception) {
+                    TrakunaDiagnostics.record(this@MainActivity, "print_failed", e)
+                    callback.onWriteFailed(e.message)
+                }
             }
         }, PrintAttributes.Builder().build())
     }
@@ -222,6 +227,9 @@ class MainActivity : ComponentActivity() {
         var confirmed by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("") }
         var confirmLiveMode by remember { mutableStateOf(false) }
+        LaunchedEffect(storageError) {
+            if (storageError != null) TrakunaDiagnostics.record(this@MainActivity, "batch_cache_load_failed")
+        }
         val grouped = ParcelBatchRules.groupByPartner(batch)
 
         fun persist(next: List<ParcelEntry>): Boolean {
@@ -232,6 +240,7 @@ class MainActivity : ComponentActivity() {
         confirmed = false
         return true
     }
+    TrakunaDiagnostics.record(this@MainActivity, "batch_save_failed", saved.exceptionOrNull())
     status = "Sammelliste konnte nicht sicher gespeichert werden: " + (saved.exceptionOrNull()?.message ?: "unbekannter Fehler")
     return false
 }
@@ -320,8 +329,14 @@ fun partnerUrl(provider: String): String = when (provider) {
                                         if (scanned.isNotBlank()) addParcel(scanned) else status = "Kein Barcode gelesen."
                                     }
                                 }
-                                .addOnFailureListener { status = "Scanner nicht verfügbar. Nummer manuell eingeben." }
-                        } catch (_: Exception) { status = "Scanner nicht verfügbar. Nummer manuell eingeben." }
+                                .addOnFailureListener { error ->
+                                    TrakunaDiagnostics.record(this@MainActivity, "scanner_unavailable", error)
+                                    status = "Scanner nicht verfügbar. Nummer manuell eingeben."
+                                }
+                        } catch (error: Exception) {
+                            TrakunaDiagnostics.record(this@MainActivity, "scanner_start_failed", error)
+                            status = "Scanner nicht verfügbar. Nummer manuell eingeben."
+                        }
                     }, enabled = carrier in ParcelBatchRules.providers && storageError == null, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
                         Text("NÄCHSTES PAKET SCANNEN")
                     }
@@ -394,7 +409,10 @@ fun partnerUrl(provider: String): String = when (provider) {
                                         clipboard.setPrimaryClip(ClipData.newPlainText("TRAKUNA – $partner", numbers))
                                         status = "${parcels.size} Nummer(n) für $partner kopiert. Partnerportal wird geöffnet."
                                         try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(partnerUrl(partner)))) }
-                                        catch (_: Exception) { status = "Portal nicht geöffnet; Nummern bleiben kopiert." }
+                                        catch (error: Exception) {
+                                            TrakunaDiagnostics.record(this@MainActivity, "partner_portal_open_failed", error)
+                                            status = "Portal nicht geöffnet; Nummern bleiben kopiert."
+                                        }
                                     }
                                 }, modifier = Modifier.fillMaxWidth()) {
                                     Text(if (testMode) "$partner · ${parcels.size} Paket(e) simulieren" else "$partner · ${parcels.size} Paket(e) übergeben")
@@ -420,7 +438,10 @@ fun partnerUrl(provider: String): String = when (provider) {
                         style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = {
                         try { startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }
-                        catch (_: Exception) { printMessage = "Druckdienste in Android-Einstellungen verwalten." }
+                        catch (error: Exception) {
+                            TrakunaDiagnostics.record(this@MainActivity, "print_settings_open_failed", error)
+                            printMessage = "Druckdienste in Android-Einstellungen verwalten."
+                        }
                     }, modifier = Modifier.fillMaxWidth()) { Text("DRUCKDIENSTE EINRICHTEN") }
                     if (printMessage.isNotBlank()) Text(printMessage, style = MaterialTheme.typography.bodySmall)
                 }
