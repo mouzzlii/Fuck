@@ -323,6 +323,9 @@ class MainActivity : ComponentActivity() {
         var confirmed by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("") }
         var confirmLiveMode by remember { mutableStateOf(false) }
+        var pendingLabelPartner by remember { mutableStateOf("") }
+        var pendingPartnerMenu by remember { mutableStateOf(false) }
+        var confirmRemoveLabel by remember { mutableStateOf<ParcelLabelEntry?>(null) }
         LaunchedEffect(storageError) {
             if (storageError != null) TrakunaDiagnostics.record(this@MainActivity, "batch_cache_load_failed")
         }
@@ -525,16 +528,32 @@ fun partnerUrl(provider: String): String = when (provider) {
                     }
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider(color = Gold)
-                    Text("PARTNERETIKETT DRUCKEN", fontWeight = FontWeight.SemiBold, color = Gold)
-                    if (testMode) {
-                        Text("Testmodus aktiv: Partneretiketten werden nicht übernommen oder gedruckt.",
+                    Text("ETIKETTENWARTESCHLANGE", fontWeight = FontWeight.SemiBold, color = Gold)
+                    if (labelQueueError != null) {
+                        Text("Etikettenwarteschlange geschützt: " + labelQueueError + ". Dateien werden nicht überschrieben.",
+                            color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    } else if (labelQueue.isEmpty()) {
+                        Text("Noch keine Partneretiketten empfangen. PDF/Bild aus dem Partnerprogramm über Teilen an TRAKUNA senden.",
                             style = MaterialTheme.typography.bodySmall)
-                    } else if (incomingLabel != null) {
-                        Text("Übernommen: $incomingLabelName", style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { printLabel() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("DRUCKER AUSWÄHLEN & DRUCKEN")
+                    } else {
+                        LazyColumn(Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(labelQueue, key = { it.id }) { label ->
+                                Card(shape = RoundedCornerShape(10.dp)) {
+                                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text(label.partner + " · " + label.displayName, fontWeight = FontWeight.SemiBold)
+                                        Text("Verschlüsselt gespeichert. Bleibt bis zu deiner ausdrücklichen Bestätigung erhalten.",
+                                            style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                                        Button(onClick = { printLabel(label) }, enabled = !testMode && labelQueueError == null,
+                                            modifier = Modifier.fillMaxWidth()) { Text("DRUCKEN") }
+                                        OutlinedButton(onClick = { confirmRemoveLabel = label },
+                                            enabled = !testMode && labelQueueError == null,
+                                            modifier = Modifier.fillMaxWidth()) { Text("GEDRUCKT BESTÄTIGEN & ENTFERNEN") }
+                                    }
+                                }
+                            }
                         }
-                    } else Text("PDF/Bild aus dem Partnerprogramm über Teilen an TRAKUNA senden.",
+                    }
+                    if (testMode) Text("Testmodus aktiv: Etikettenimport und echter Druck sind gesperrt. Vorhandene Warteschlangeneinträge bleiben verschlüsselt erhalten.",
                         style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = {
                         try { startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }
@@ -560,6 +579,62 @@ fun partnerUrl(provider: String): String = when (provider) {
                     },
                     dismissButton = {
                         TextButton(onClick = { confirmLiveMode = false }) { Text("IM TESTMODUS BLEIBEN") }
+                    }
+                )
+            } else if (pendingLabelFiles.isNotEmpty()) {
+                AlertDialog(
+                    onDismissRequest = { },
+                    title = { Text("Partneretiketten zuordnen") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(pendingLabelFiles.size.toString() + " Etikettdatei(en) bereit. Bitte den zugehörigen Partner auswählen.")
+                            ExposedDropdownMenuBox(expanded = pendingPartnerMenu, onExpandedChange = { pendingPartnerMenu = !pendingPartnerMenu }) {
+                                OutlinedTextField(pendingLabelPartner.ifBlank { "Paketpartner auswählen" }, {}, Modifier.menuAnchor().fillMaxWidth(),
+                                    readOnly = true, label = { Text("Etiketten gehören zu") },
+                                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(pendingPartnerMenu) })
+                                ExposedDropdownMenu(expanded = pendingPartnerMenu, onDismissRequest = { pendingPartnerMenu = false }) {
+                                    ParcelBatchRules.providers.forEach { partner ->
+                                        DropdownMenuItem(text = { Text(partner) }, onClick = {
+                                            pendingLabelPartner = partner
+                                            pendingPartnerMenu = false
+                                        })
+                                    }
+                                }
+                            }
+                            pendingLabelFiles.forEach { Text("• " + it.name, style = MaterialTheme.typography.bodySmall) }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            commitPendingLabels(pendingLabelPartner)
+                            if (pendingLabelFiles.isEmpty()) pendingLabelPartner = ""
+                        }, enabled = pendingLabelPartner in ParcelBatchRules.providers && labelQueueError == null) {
+                            Text("ETIKETTEN VERSCHLÜSSELT ÜBERNEHMEN")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            pendingLabelFiles.forEach { it.file.delete() }
+                            pendingLabelFiles = emptyList()
+                            pendingLabelPartner = ""
+                            printMessage = "Etikettenimport verworfen."
+                        }) { Text("VERWERFEN") }
+                    }
+                )
+            } else if (confirmRemoveLabel != null) {
+                val labelToRemove = confirmRemoveLabel!!
+                AlertDialog(
+                    onDismissRequest = { confirmRemoveLabel = null },
+                    title = { Text("Etikett entfernen?") },
+                    text = { Text("Nur bestätigen, wenn der physische Ausdruck erfolgt ist oder das Etikett bewusst verworfen werden soll. Die verschlüsselte Datei wird danach entfernt.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            removeLabel(labelToRemove)
+                            confirmRemoveLabel = null
+                        }) { Text("BESTÄTIGEN & ENTFERNEN") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmRemoveLabel = null }) { Text("BEHALTEN") }
                     }
                 )
             }
