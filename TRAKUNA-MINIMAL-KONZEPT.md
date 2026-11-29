@@ -48,7 +48,7 @@ Keine Tracking-Suche, kein Lagerbereich, keine Kunden-/Empfängerverwaltung, kei
 - Duplikate werden über die gesamte aktuelle Sammelliste erkannt.
 - Beschädigte Daten werden als Fehler angezeigt. Sie dürfen nicht stillschweigend als leere Liste interpretiert oder überschrieben werden.
 - Batchgröße ist begrenzt; Einträge werden erst nach bewusster Bestätigung und Abschluss gelöscht.
-- Backup-/Wiederherstellungsfunktionen des alten Sendungsregisters werden nicht in die neue normale Oberfläche übernommen. Bestehende verschlüsselte Alt-Daten werden bei dieser UI-Umstellung nicht gelöscht.
+- Backup-/Wiederherstellungsfunktionen des alten Sendungsregisters werden nicht in die neue normale Oberfläche übernommen. Bestehende verschlüsselte Alt-Daten aus dem früheren Sendungsregister werden weder gelöscht noch migriert; der v2.0-Code greift nicht mehr darauf zu.
 
 ## 6. Drucker
 
