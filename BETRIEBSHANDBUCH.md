@@ -1,70 +1,61 @@
-# TRAKUNA – kurzes Betriebshandbuch
+# TRAKUNA 2.0 – kurzes Betriebshandbuch
 
-**Stand:** Vereinfachungszweig PR #36 · noch nicht freigegeben
+**Stand:** 29.11.2026 · Draft, noch nicht für den produktiven Paketshop freigegeben.
 
-TRAKUNA ist derzeit eine lokale Android-Testversion. Vor einer Freigabe ausschließlich erfundene Testdaten oder ausdrücklich freigegebene Testsendungen verwenden. Keine echten Kundendaten in Screenshots, GitHub-Issues oder Chats veröffentlichen.
+TRAKUNA sammelt Pakete, übergibt bestätigte Paketgruppen an Geschäftskundenportale und leitet zurückgegebene Etiketten an den Android-Druckdienst weiter. Die App ersetzt keine Partnerprogramme.
 
-## 1. Die vier Kernvorgänge
+## 1. Pakete sammeln
 
-Die Startseite bietet vier Einstiege:
+1. Den richtigen Paketpartner auswählen, bevor du scannst.
+2. „Nächstes Paket scannen“ antippen und den Barcode auf dem Paketlabel erfassen.
+3. Prüfen, ob die angezeigte Paketnummer korrekt ist.
+4. Für weitere Pakete den Partner passend auswählen und erneut scannen.
+5. Falls der Scanner nicht verfügbar ist, die Paketnummer manuell eingeben und zur Liste hinzufügen.
+6. In der Sammelliste kontrollieren, ob jedes Paket beim richtigen Partner steht. Über „Partner ändern“ lässt sich eine Zuordnung korrigieren; falsche Einträge können entfernt werden.
 
-1. **Paket für Kunden annehmen** – Sendung erfassen, die für einen Kunden im Shop eintrifft.
-2. **Versand vom Kunden annehmen** – Sendung des Kunden lokal erfassen.
-3. **Retoure annehmen** – Rücksendung lokal erfassen.
-4. **Sendungen suchen / Abholung** – vorhandene Sendung finden und den nächsten zulässigen Status dokumentieren.
+TRAKUNA erkennt den Paketpartner nicht automatisch. Die Auswahl vor dem Scan ist absichtlich erforderlich, damit eine Nummer nicht dem falschen Dienst zugeordnet wird.
 
-## 2. Sendung erfassen
+## 2. Liste bestätigen und Partnerportale öffnen
 
-1. Sendungsnummer mit der Smartphone-Kamera scannen oder manuell eingeben.
-2. Erkannte Nummer prüfen. Bei mehreren oder unklaren Codes keinen Wert ungeprüft übernehmen.
-3. Wenn der Paketdienst eindeutig erkannt wird, wird er vorgeschlagen. Sonst den Paketdienst einmal manuell eingeben.
-4. Den passenden Vorgang antippen.
-5. Die Rückmeldung kontrollieren. Bei einer bereits erfassten Sendungsnummer zeigt TRAKUNA den bestehenden Vorgang statt stillschweigend einen zweiten anzulegen.
+1. Die vollständige Sammelliste prüfen.
+2. „Liste prüfen & Übergabe bestätigen“ antippen.
+3. TRAKUNA zeigt die Paketgruppen nach Partner.
+4. Eine Partnergruppe antippen. TRAKUNA kopiert die Paketnummern dieser Gruppe gemeinsam in die Zwischenablage und öffnet das Geschäftskundenportal.
+5. Im Partnerprogramm die tatsächliche Bearbeitung durchführen.
 
-## 3. Sendung suchen und Status ändern
+Das Öffnen des Portals und Kopieren der Nummern ist keine automatische Buchung und keine Bestätigung des Paketdienstes. Die externe Webseite muss vom Mitarbeiter bedient werden.
 
-1. **Sendungen suchen / Abholung** öffnen.
-2. Nach Sendungsnummer, Empfänger oder Paketdienst suchen.
-3. Den angezeigten Vorgang und aktuellen Status prüfen.
-4. Nur die angezeigte nächste Aktion verwenden.
-5. Die Statusänderung ausdrücklich bestätigen.
+## 3. Etikett zurückgeben und drucken
 
-Eine Statusänderung in TRAKUNA dokumentiert den Vorgang lokal. Sie ist **keine** Buchung, Datenübertragung oder Bestätigung von DPD, GLS, Hermes, UPS oder einem anderen Paketdienst. Eine Übergabe erst lokal markieren, wenn sie im offiziellen Carrier-System tatsächlich erledigt und quittiert wurde.
+1. Im Partnerprogramm das Etikett als PDF oder Bild bereitstellen.
+2. Über Android „Teilen“ TRAKUNA auswählen (alternativ eine unterstützte PDF-/Bilddatei mit TRAKUNA öffnen).
+3. In TRAKUNA prüfen, ob das Etikett übernommen wurde.
+4. „Drucker auswählen & drucken“ antippen.
+5. Im Android-Druckdialog den eingerichteten Drucker wählen und Etikettengröße/Vorschau kontrollieren.
 
-## 4. Datensicherung und Datenschutz
+Ein WLAN- oder Bluetooth-Drucker muss über einen kompatiblen Android-Druckdienst bzw. Herstellertreiber eingerichtet sein. Nicht jedes Modell wird automatisch unterstützt. Ein erfolgreicher Druckdialog ist erst nach physischer Ausgabe des Etiketts ein bestätigter Druck.
 
-- Die Daten werden lokal auf diesem Android-Gerät gespeichert; es gibt keine Cloud und keine Mehrgeräte-Synchronisierung.
-- Sendungsdaten bleiben verschlüsselt gespeichert.
-- Backup und Wiederherstellung sind in der Such-/Sendungsansicht erreichbar.
-- Eine Sicherungsdatei enthält vertrauliche Sendungsdaten und muss an einem geschützten Ort aufbewahrt werden. Nicht öffentlich teilen.
-- Vor einem Gerätewechsel oder Update eine Sicherung erstellen und sicher aufbewahren.
-- Die App nicht deinstallieren und keine App-Daten löschen, solange keine benötigte Sicherung geprüft wurde.
-- Bei der Wiederherstellung wird der vorhandene lokale Bestand ersetzt. Vorher den aktuellen Stand sichern und den Bestätigungstext genau lesen.
+## 4. Sammelliste leeren
 
-## 5. Was derzeit nicht unterstützt wird
+Erst wenn alle Partnergruppen bearbeitet wurden und die benötigten Etiketten übernommen/gedruckt sind, „Abgeschlossene Liste leeren“ verwenden. Die App fragt vor dem Entfernen nach Bestätigung.
 
-- Keine Zebra-/DataWedge-Steuerung und kein externer Zebra-Broadcast-Scanempfang. Der vorgesehene Scanweg ist die Smartphone-Kamera; manuelle Eingabe bleibt der Rückfall.
-- Keine automatische Partner-App-Auswahl oder -Übergabe.
-- Keine bestätigte Carrier-Buchung oder Live-Schnittstelle.
-- Kein gemeinsamer Etikettendrucker ist bisher implementiert oder auf realer Hardware getestet.
-- Keine Cloud, Mehrgeräte-Synchronisierung, Mitarbeiterkonten oder Rollenverwaltung.
+## 5. Datenschutz und Fehler
 
-Das Ziel bleibt ein Android-Smartphone und ein gemeinsamer Etikettendrucker für alle unterstützten Paketdienste. Drucker, Protokolle und offizielle Carrier-Abläufe müssen vor einer Umsetzung und Abnahme real geprüft werden.
+- Paketnummern werden lokal und verschlüsselt gespeichert.
+- Keine echten Kundendaten in öffentlichen Screenshots, GitHub-Issues oder Chats teilen.
+- Wenn der Cache nicht lesbar ist, zeigt TRAKUNA einen Fehler und überschreibt die vorhandenen Daten nicht. Nicht deinstallieren oder App-Daten löschen.
+- Doppelte Codes werden abgewiesen.
+- Bei unklarer Paketnummer oder falschem Partner den Eintrag nicht bestätigen; erst prüfen und korrigieren.
+- Partneretiketten nur aus dem autorisierten Partnerprogramm übernehmen.
 
-## 6. Test- und Freigabestatus
+## 6. Nicht enthalten
 
-- GitHub-Instrumentierung für den Code-Stand `e737286` erfolgreich: [Run 46068641940](https://github.com/mouzzlii/Fuck/actions/runs/46068641940), einschließlich `:app:connectedDebugAndroidTest`.
-- Für Code-Commit `741f952` (Speicherlimit-Hinweis) ist der Instrumentierungslauf [Run 46069647978](https://github.com/mouzzlii/Fuck/actions/runs/46069647978) noch ausstehend.
-- Ein erfolgreicher Emulatorlauf ersetzt keinen Test auf dem tatsächlichen Shop-Smartphone.
-- Kamera-Scan, reale Sendungsabläufe, Drucker und Carrier-Portale sind noch nicht vor Ort abgenommen.
-- PR #36 ist Draft und nicht gemergt. Der bestehende PR #25 bleibt getrennt.
+- Keine Sendungsverfolgung.
+- Kein Lager und kein „Im Lager“-Modus.
+- Keine automatische Carrier-Zuordnung oder automatische Formularbefüllung.
+- Keine Zebra-/DataWedge-Steuerung.
+- Keine Cloud- oder Mehrgeräte-Synchronisierung.
 
-## 7. Verbindliche Unterlagen
+## 7. Status
 
-- [Minimalumfang und Abnahmekriterien](TRAKUNA-MINIMAL-KONZEPT.md)
-- [Sicherheitsstatus und Produktionsfreigabe](SECURITY.md)
-- [Pilotpaket für den ersten Paketshop](PILOT-PAKETSHOP.md)
-- [Hardwareinventar](HARDWARE-INVENTAR.md)
-- [Freigabe-Checkliste](FREIGABE-CHECKLISTE.md)
-- [Carrier-Integrationsrecherche](CARRIER-INTEGRATIONS.md)
-- [TRAKUNA Multi-Carrier Gateway](https://github.com/mouzzlii/multi-carrier-gateway)
+Der aktuelle Code wird im Draft [PR #36](https://github.com/mouzzlii/Fuck/pull/36) entwickelt. Vor produktivem Einsatz sind erfolgreicher Build, Android-Instrumentierung, Installation auf dem Pixel, reale Partnerportalübergabe und physischer Druckertest erforderlich.
