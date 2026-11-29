@@ -125,4 +125,26 @@ class ScanBatchTest {
         assertEquals(listOf(two.entry.id), remaining.entries.map { it.id })
         assertFalse(remaining.confirmed)
     }
+
+    @Test
+    fun carrierNamesAreCanonicalizedCaseInsensitively() {
+        val added = ScanBatchRules.add(ScanBatchSession(), "1041606105947440140304") as ScanBatchResult.Added
+        val assigned = ScanBatchRules.assignCarrier(added.session, added.entry.id, "fedex") as ScanBatchResult.Updated
+        assertEquals("FedEx", assigned.entry.carrier)
+    }
+
+    @Test
+    fun duplicateIsDetectedEvenWhenTheBatchHasReachedItsLimit() {
+        var session = ScanBatchSession()
+        var first: ScanBatchEntry? = null
+        repeat(ScanBatchRules.MAX_ENTRIES) { index ->
+            val number = (10_000_000_000_000_000_000L + index).toString()
+            val result = ScanBatchRules.add(session, number) as ScanBatchResult.Added
+            if (index == 0) first = result.entry
+            session = result.session
+        }
+        val duplicate = ScanBatchRules.add(session, requireNotNull(first).trackingNumber)
+        assertTrue(duplicate is ScanBatchResult.Duplicate)
+        assertEquals(ScanBatchRules.MAX_ENTRIES, duplicate.session.entries.size)
+    }
 }
