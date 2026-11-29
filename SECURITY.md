@@ -9,7 +9,7 @@
 - Die Sammelliste wird im Draft-Code lokal mit Android Keystore und AES-GCM verschlüsselt.
 - Cache-Lesefehler dürfen nicht als leere Liste erscheinen und dürfen vorhandene Daten nicht überschreiben.
 - Batch-Einträge werden vor dem Speichern auf Paketnummer, Partner, Duplikate und Größenlimits geprüft.
-- Eingehende Partneretiketten sind auf PDF/Bild begrenzt; Dateigrößen- und Signaturprüfung sind im Draft vorgesehen.
+- Eingehende Partneretiketten sind auf PDF/Bild begrenzt; Größen-, PDF-Header-/EOF-Prüfung und atomare Staging-Dateien sind im Draft-Code umgesetzt. Android-Instrumentierung dafür ist noch nicht gelaufen.
 - Partneretiketten und Warteschlangenmetadaten werden lokal mit Android Keystore/AES-GCM verschlüsselt. Druckdateien werden nur temporär entschlüsselt und aus dem Cache beim nächsten App-Start bereinigt.
 - Vor der Partnerzuordnung liegen geprüfte PDF-Dateien vorübergehend im privaten App-Cache (App-Sandbox, nicht in Backups); nach erfolgreicher Verschlüsselung oder bewusstem Verwerfen werden sie gelöscht. Vollständige unzugeordnete PDFs werden nach Neustart wiederhergestellt; unvollständige .part-Dateien nicht.
 - Jedes Etikett muss zusätzlich einem konkreten Paket derselben Partnergruppe zugeordnet sein. Der Druck prüft diese Verknüpfung erneut; ein fehlendes oder geändertes Paket sperrt den Druck.
