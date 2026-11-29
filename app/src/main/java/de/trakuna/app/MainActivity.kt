@@ -55,17 +55,29 @@ private val TextMain = Color(0xFFF2F3EC)
 private val TextMuted = Color(0xFFB4C0B5)
 private const val MAX_LABEL_BYTES = 20L * 1024L * 1024L
 private const val MAX_IMAGE_PIXELS = 12_000_000L
+private const val MAX_PENDING_LABEL_FILES = 20
+private const val MAX_PENDING_LABEL_BYTES = 100L * 1024L * 1024L
+
+data class PendingLabelFile(val file: File, val name: String)
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
-    private var incomingLabel by mutableStateOf<File?>(null)
-    private var incomingLabelName by mutableStateOf("")
+    private var pendingLabelFiles by mutableStateOf<List<PendingLabelFile>>(emptyList())
+    private var labelQueue by mutableStateOf<List<ParcelLabelEntry>>(emptyList())
+    private var labelQueueError by mutableStateOf<String?>(null)
     private var printMessage by mutableStateOf("")
     private var testMode by mutableStateOf(true)
+    private lateinit var labelQueueStore: ParcelLabelQueueStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         testMode = getSharedPreferences("trakuna_settings_v2", Context.MODE_PRIVATE).getBoolean("test_mode", true)
+        labelQueueStore = ParcelLabelQueueStore(this)
+        val loadedQueue = labelQueueStore.load()
+        labelQueue = loadedQueue.getOrDefault(emptyList())
+        labelQueueError = loadedQueue.exceptionOrNull()?.message
+        if (labelQueueError != null) TrakunaDiagnostics.record(this, "label_queue_load_failed")
+        cacheDir.listFiles()?.filter { it.name.startsWith("trakuna-print-") || it.name.startsWith("partner-label-") }?.forEach { it.delete() }
         receivePartnerPrintJob(intent)
         setContent { BatchScanScreen() }
     }
@@ -86,9 +98,8 @@ class MainActivity : ComponentActivity() {
         }
         testMode = enabled
         if (enabled) {
-            incomingLabel?.delete()
-            incomingLabel = null
-            incomingLabelName = ""
+            pendingLabelFiles.forEach { it.file.delete() }
+            pendingLabelFiles = emptyList()
             printMessage = "Testmodus aktiv: keine echten Partneraktionen oder Druckaufträge."
         } else {
             printMessage = "Livebetrieb aktiviert. Echte Partneraktionen sind jetzt möglich."
