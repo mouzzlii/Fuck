@@ -16,6 +16,8 @@ TRAKUNA sammelt mehrere Pakete in einer gemeinsamen Liste. Der Mitarbeiter kontr
 4. **Sammeln:** Jeder Eintrag wird lokal und verschlüsselt im Batch gespeichert. Partnerzuordnung kann je Paket korrigiert werden.
 5. **Bestätigen:** Der Mitarbeiter prüft die vollständige Liste und bestätigt die Übergabe ausdrücklich.
 6. **Weitergeben:** TRAKUNA gruppiert die Einträge nach Partner, kopiert die Paketnummern jeder Gruppe gemeinsam und öffnet das jeweilige offizielle Geschäftskundenportal.
+   - Jede Partnergruppe muss in der aktuellen Sitzung einzeln geöffnet worden sein, bevor die Sammelliste geleert werden kann. Im Testmodus zählt die jeweilige Simulation.
+   - Vor dem Leeren bestätigt der Mitarbeiter ausdrücklich, dass alle externen Partnerbearbeitungen abgeschlossen sind. TRAKUNA kann den Abschluss im fremden Portal nicht technisch prüfen.
 7. **Etikett zurückgeben:** Das Partnerprogramm erstellt das Etikett. Der Mitarbeiter teilt PDF/Bild an TRAKUNA.
 8. **Drucken:** TRAKUNA übergibt das Etikett über Android Print Framework an den eingerichteten Druckdienst. Derselbe Drucker kann Etiketten unterschiedlicher Partner ausgeben.
 
