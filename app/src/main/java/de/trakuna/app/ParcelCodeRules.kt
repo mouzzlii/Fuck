@@ -8,7 +8,7 @@ object ParcelCodeRules {
     fun extract(raw: String, maxInputChars: Int = 4096): String? {
         if (raw.isEmpty() || raw.length > maxInputChars) return null
         val cleaned = raw.trim()
-            .replace(Regex("^(?:\\\\]C[0-9]|\\\\]d[0-9]|\\\\]Q[0-9])"), "")
+            .replace(Regex("^(?:\\]C[0-9]|\\]d[0-9]|\\]Q[0-9])"), "")
             .trim()
         if (cleaned.isBlank()) return null
 
@@ -63,7 +63,7 @@ object ParcelCodeRules {
         return unique(candidates)
     }
 
-    fun normalize(raw: String): String = raw.trim().replace(Regex("\\\\s+"), "")
+    fun normalize(raw: String): String = raw.trim().replace(Regex("\\s+"), "")
 
     fun isValid(value: String): Boolean = value.length in 6..40 &&
         value.any { it in '0'..'9' } &&
