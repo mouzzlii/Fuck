@@ -53,6 +53,8 @@ private val Night = Color(0xFF050B07)
 private val Panel = Color(0xFF0D1C12)
 private val TextMain = Color(0xFFF2F3EC)
 private val TextMuted = Color(0xFFB4C0B5)
+private const val MAX_LABEL_BYTES = 20L * 1024L * 1024L
+private const val MAX_IMAGE_PIXELS = 12_000_000L
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -82,34 +84,78 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_VIEW -> intent.data
             else -> null
         } ?: return
+        val mime = intent.type ?: contentResolver.getType(uri).orEmpty()
+        val isPdf = mime.equals("application/pdf", true) || uri.lastPathSegment.orEmpty().endsWith(".pdf", true)
+        val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}" + if (isPdf) ".pdf" else ".img")
         try {
-            val mime = intent.type ?: contentResolver.getType(uri).orEmpty()
-            val isPdf = mime.equals("application/pdf", true)
-            val source = File(cacheDir, "partner-label-${System.currentTimeMillis()}" + if (isPdf) ".pdf" else ".img")
-            contentResolver.openInputStream(uri)?.use { input -> FileOutputStream(source).use { output -> input.copyTo(output) } }
-                ?: throw IllegalStateException("Datei nicht lesbar")
-            if (source.length() == 0L) throw IllegalStateException("Leere Datei")
-            incomingLabel = if (isPdf) source else imageToPdf(source)
-            incomingLabelName = source.name
-            printMessage = "Partneretikett übernommen."
-        } catch (_: Exception) {
-            printMessage = "Etikett konnte nicht übernommen werden. PDF/Bild bitte über Teilen an TRAKUNA senden."
+            copyBounded(uri, source)
+            require(source.length() in 1..MAX_LABEL_BYTES) { "Etikett ist leer oder größer als 20 MB." }
+            val printable = if (isPdf) {
+                require(hasPdfSignature(source)) { "Die Datei besitzt keine gültige PDF-Signatur." }
+                source
+            } else {
+                require(mime.startsWith("image/", true) || isDecodableImage(source)) { "Nur PDF- oder Bildetiketten werden unterstützt." }
+                imageToPdf(source).also { source.delete() }
+            }
+            incomingLabel?.takeIf { it != printable }?.delete()
+            incomingLabel = printable
+            incomingLabelName = uri.lastPathSegment?.take(80) ?: printable.name
+            printMessage = "Partneretikett übernommen. Druckvorschau und Etikettengröße vor dem Druck prüfen."
+        } catch (error: Exception) {
+            source.delete()
+            printMessage = "Etikett konnte nicht übernommen werden: ${error.message ?: "Datei nicht lesbar"}"
         }
     }
 
-    private fun imageToPdf(image: File): File {
-        val bitmap = BitmapFactory.decodeFile(image.absolutePath) ?: error("Bild nicht lesbar")
-        val doc = PdfDocument()
-        val page = doc.startPage(PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create())
-        page.canvas.drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
-        doc.finishPage(page)
-        val output = File(cacheDir, "partner-label-${System.currentTimeMillis()}.pdf")
-        FileOutputStream(output).use { doc.writeTo(it) }
-        doc.close()
-        bitmap.recycle()
-        return output
+    private fun copyBounded(uri: Uri, destination: File) {
+        val input = contentResolver.openInputStream(uri) ?: error("Datei konnte nicht geöffnet werden.")
+        input.use { source ->
+            FileOutputStream(destination).use { output ->
+                val buffer = ByteArray(8192)
+                var total = 0L
+                while (true) {
+                    val count = source.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    require(total <= MAX_LABEL_BYTES) { "Etikett überschreitet 20 MB." }
+                    output.write(buffer, 0, count)
+                }
+                output.fd.sync()
+            }
+        }
     }
 
+    private fun hasPdfSignature(file: File): Boolean = FileInputStream(file).use { input ->
+        val header = ByteArray(5)
+        input.read(header) == 5 && header.contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))
+    }
+
+    private fun isDecodableImage(file: File): Boolean {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, options)
+        return options.outWidth > 0 && options.outHeight > 0 &&
+            options.outWidth.toLong() * options.outHeight.toLong() <= MAX_IMAGE_PIXELS
+    }
+
+    private fun imageToPdf(image: File): File {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(image.absolutePath, options)
+        require(options.outWidth > 0 && options.outHeight > 0 &&
+            options.outWidth.toLong() * options.outHeight.toLong() <= MAX_IMAGE_PIXELS) { "Bild ist ungültig oder zu groß." }
+        val bitmap = BitmapFactory.decodeFile(image.absolutePath) ?: error("Bild konnte nicht decodiert werden.")
+        val document = PdfDocument()
+        try {
+            val page = document.startPage(PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create())
+            page.canvas.drawBitmap(bitmap, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+            document.finishPage(page)
+            val output = File(cacheDir, "partner-label-${System.currentTimeMillis()}.pdf")
+            FileOutputStream(output).use { document.writeTo(it) }
+            return output
+        } finally {
+            document.close()
+            bitmap.recycle()
+        }
+    }
     private fun printLabel() {
         val file = incomingLabel ?: return
         val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
