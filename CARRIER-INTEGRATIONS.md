@@ -1,5 +1,8 @@
 # TRAKUNA – Integrationsrecherche für die vier Start-Paketdienste
 
+> **TRAKUNA 2.0 – verbindliche Abgrenzung (29.11.2026):** Diese Recherche beschreibt mögliche offizielle Carrier-Schnittstellen aus früheren Planungsständen. Sie ist keine Freigabe und keine Implementierung. TRAKUNA 2.0 nutzt vorerst nur die Geschäftskundenportale von Österreichischer Post, Hermes, DPD, GLS, UPS, DHL und FedEx: Paketpartner wird vor dem Scan ausdrücklich gewählt; nach Bestätigung kopiert TRAKUNA die Paketnummern gruppiert und öffnet das jeweilige Portal. Keine Carrier-API, automatische Buchung, Tracking-Abfrage oder automatische Formularbefüllung. Diese Recherche bleibt ausschließlich als spätere Integrationsgrundlage erhalten. Maßgeblich ist [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md).
+
+
 Stand: 23. November 2026  
 Priorität: **DPD · GLS · Hermes · UPS**
 
