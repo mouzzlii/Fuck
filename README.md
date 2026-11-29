@@ -56,6 +56,7 @@ Die Partnerauswahl erfolgt ausdrücklich pro Paket. Es gibt keine automatische C
 - **Kanonisches Android-Projekt:** [mouzzlii/Fuck](https://github.com/mouzzlii/Fuck) – vollständiger Kotlin-/Gradle-Quellcode.
 - **Aktueller Umsetzungszweig:** [PR #36](https://github.com/mouzzlii/Fuck/pull/36) – Draft; wird auf den neuen Mehrfachscan-/Partner-/Druckumfang angepasst.
 - [Pakete-Scanner PR #6](https://github.com/mouzzlii/Pakete-Scanner/pull/6) ist ein separater CI-/Verhaltensreferenzstand. Er ist nicht das zweite kanonische Android-Projekt und soll nicht dauerhaft parallel als App gepflegt werden.
+- [Betriebshandbuch](BETRIEBSHANDBUCH.md) · [Druckerstart auf Android](DRUCKER-START.md) · [Sicherheitskonzept](SECURITY.md) · [Pilotablauf](PILOT-PAKETSHOP.md)
 
 ## Entwicklungsstatus
 
