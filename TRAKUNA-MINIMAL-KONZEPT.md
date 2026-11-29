@@ -51,6 +51,7 @@ Keine Tracking-Suche, kein Lagerbereich, keine Kunden-/Empfängerverwaltung, kei
 ## 6. Cache und Datensicherheit
 
 - Batch bleibt lokal auf dem Gerät; keine Cloud und keine Mehrgeräte-Synchronisierung.
+- Begrenztes lokales Diagnoseprotokoll für Fehlerereignisse; nur Zeitstempel, Ereignisname und Fehlertyp. Keine Paketnummern, Empfängerdaten, Portal-URLs oder Etiketteninhalte.
 - Android Keystore und AES-GCM verschlüsseln die Sammelliste.
 - Speicherung wird synchron bestätigt, bevor ein Eintrag als hinzugefügt angezeigt wird.
 - Duplikate werden über die gesamte aktuelle Sammelliste erkannt.
