@@ -90,20 +90,20 @@ class MainActivity : ComponentActivity() {
         labelQueue = loadedQueue.getOrDefault(emptyList())
         labelQueueError = loadedQueue.exceptionOrNull()?.message
         if (labelQueueError != null) TrakunaDiagnostics.record(this, "label_queue_load_failed")
-        // Encrypted queue entries persist in filesDir; only completed, unassigned PDF imports are restored from private cache.
+        // Encrypted queue entries persist in filesDir; only complete, unassigned PDF imports are restored from private cache.
         cacheDir.listFiles()?.filter {
             it.name.startsWith("trakuna-print-") ||
                 (it.name.startsWith("partner-label-") && !it.extension.equals("pdf", true))
         }?.forEach { it.delete() }
-        pendingLabelFiles = cacheDir.listFiles()
-            ?.filter {
-                it.isFile && it.name.startsWith("partner-label-") &&
-                    it.extension.equals("pdf", true) && it.length() in 1L..MAX_LABEL_BYTES &&
-                    hasPdfSignature(it)
-            }
-            ?.take(MAX_PENDING_LABEL_FILES)
-            ?.map { PendingLabelFile(it, it.name) }
+        val pendingCandidates = cacheDir.listFiles()
+            ?.filter { it.isFile && it.name.startsWith("partner-label-") && it.extension.equals("pdf", true) }
             .orEmpty()
+        val validPending = pendingCandidates
+            .filter { it.length() in 1L..MAX_LABEL_BYTES && runCatching { hasPdfSignature(it) }.getOrDefault(false) }
+            .take(MAX_PENDING_LABEL_FILES)
+        val validPendingPaths = validPending.map { it.absolutePath }.toSet()
+        pendingCandidates.filterNot { it.absolutePath in validPendingPaths }.forEach { it.delete() }
+        pendingLabelFiles = validPending.map { PendingLabelFile(it, it.name) }
         if (pendingLabelFiles.isNotEmpty()) {
             printMessage = pendingLabelFiles.size.toString() + " nicht zugeordnete Etikettdatei(en) aus vorheriger Sitzung wiederhergestellt."
         }
