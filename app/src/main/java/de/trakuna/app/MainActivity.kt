@@ -443,6 +443,8 @@ class MainActivity : ComponentActivity() {
         var carrier by remember { mutableStateOf("") }
         var menu by remember { mutableStateOf(false) }
         var confirmed by remember { mutableStateOf(false) }
+         var handledPartners by remember { mutableStateOf(setOf<String>()) }
+         var confirmClearBatch by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("") }
         var confirmLiveMode by remember { mutableStateOf(false) }
         var pendingLabelPartner by remember { mutableStateOf("") }
@@ -459,6 +461,7 @@ class MainActivity : ComponentActivity() {
         batch = next
         storageError = null
         confirmed = false
+        handledPartners = emptySet()
         return true
     }
     TrakunaDiagnostics.record(this@MainActivity, "batch_save_failed", saved.exceptionOrNull())
@@ -615,6 +618,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                         if (!confirmed) {
                             Button(onClick = {
                                 confirmed = true
+                                handledPartners = emptySet()
                                 status = if (testMode) "Sammelliste bestätigt. Die Partnerübergabe wird nur simuliert."
                                     else "Sammelliste bestätigt. Partnergruppen können jetzt einzeln geöffnet werden."
                             }, modifier = Modifier.fillMaxWidth(),
@@ -631,12 +635,16 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 OutlinedButton(onClick = {
                                     if (testMode) {
                                         status = "TESTMODUS: " + parcels.size + " Paket(e) für " + partner + " simuliert. Keine Nummern kopiert, kein Portal geöffnet."
+                                         handledPartners = handledPartners + partner
                                     } else {
                                         val numbers = parcels.joinToString("\n") { it.code }
                                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                         clipboard.setPrimaryClip(ClipData.newPlainText("TRAKUNA – $partner", numbers))
                                         status = "${parcels.size} Nummer(n) für $partner kopiert. Partnerportal wird geöffnet."
-                                        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(partnerUrl(partner)))) }
+                                        try {
+                                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(partnerUrl(partner))))
+                                            handledPartners = handledPartners + partner
+                                        }
                                         catch (error: Exception) {
                                             TrakunaDiagnostics.record(this@MainActivity, "partner_portal_open_failed", error)
                                             status = "Portal nicht geöffnet; Nummern bleiben kopiert."
@@ -646,9 +654,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                     Text(if (testMode) "$partner · ${parcels.size} Paket(e) simulieren" else "$partner · ${parcels.size} Paket(e) übergeben")
                                 }
                             }
-                            OutlinedButton(onClick = {
-                                if (persist(emptyList())) status = "Sammelliste geleert."
-                            }, enabled = labelQueue.isEmpty() && pendingLabelFiles.isEmpty() && !labelImportInProgress &&
+                            OutlinedButton(onClick = { confirmClearBatch = true }, enabled = grouped.keys.all { it in handledPartners } && labelQueue.isEmpty() && pendingLabelFiles.isEmpty() && !labelImportInProgress &&
                                 !labelCommitInProgress && labelQueueError == null,
                                 modifier = Modifier.fillMaxWidth()) {
                                 Text(if (labelQueue.isEmpty() && pendingLabelFiles.isEmpty()) "ABGESCHLOSSENE LISTE LEEREN"
@@ -797,6 +803,24 @@ fun partnerUrl(provider: String): String = when (provider) {
                             pendingLabelPartner = ""
                             printMessage = "Etikettenimport verworfen."
                         }, enabled = !labelCommitInProgress) { Text("VERWERFEN") }
+                    }
+                )
+            } else if (confirmClearBatch) {
+                AlertDialog(
+                    onDismissRequest = { confirmClearBatch = false },
+                    title = { Text("Sammelliste wirklich leeren?") },
+                    text = { Text("Nur fortfahren, wenn du alle Partnergruppen im jeweiligen Geschäftskundenportal vollständig bearbeitet hast. TRAKUNA kann die externe Bearbeitung nicht prüfen. Danach werden die Pakete aus der lokalen Sammelliste entfernt.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            if (persist(emptyList())) {
+                                status = "Sammelliste geleert."
+                                handledPartners = emptySet()
+                            }
+                            confirmClearBatch = false
+                        }) { Text("LISTE LEEREN") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmClearBatch = false }) { Text("BEHALTEN") }
                     }
                 )
             } else if (confirmRemoveLabel != null) {
