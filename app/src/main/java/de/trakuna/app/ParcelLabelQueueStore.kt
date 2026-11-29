@@ -125,6 +125,8 @@ class ParcelLabelQueueStore(context: Context) {
         require(entries.size <= MAX_ITEMS)
         require(entries.map { it.id }.distinct().size == entries.size)
         require(entries.map { it.fileName }.distinct().size == entries.size)
+        val sourceTokens = entries.mapNotNull { it.sourceToken }
+        require(sourceTokens.distinct().size == sourceTokens.size)
         entries.forEach { entry ->
             require(entry.id.isNotBlank() && entry.id.length <= 64)
             require(entry.partner in ParcelBatchRules.providers)
