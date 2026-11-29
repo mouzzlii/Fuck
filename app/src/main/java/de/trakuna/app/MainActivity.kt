@@ -572,12 +572,15 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 Card(shape = RoundedCornerShape(10.dp)) {
                                     Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                         var itemMenu by remember(item.id) { mutableStateOf(false) }
+                                        val hasLinkedLabel = labelQueue.any { it.parcelEntryId == item.id }
                                         Column(Modifier.weight(1f)) {
                                             Text(item.code, fontWeight = FontWeight.SemiBold)
                                             Text(item.carrier, style = MaterialTheme.typography.bodySmall, color = Gold)
                                         }
                                         Box {
-                                            TextButton(onClick = { itemMenu = true }) { Text("Partner ändern") }
+                                            TextButton(onClick = { itemMenu = true }, enabled = !hasLinkedLabel) {
+                                                Text(if (hasLinkedLabel) "Etikett zugeordnet" else "Partner ändern")
+                                            }
                                             DropdownMenu(expanded = itemMenu, onDismissRequest = { itemMenu = false }) {
                                                 ParcelBatchRules.providers.forEach { option ->
                                                     DropdownMenuItem(text = { Text(option) }, onClick = {
@@ -589,7 +592,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                         }
                                         TextButton(onClick = {
                                             persist(batch.filterNot { it.id == item.id })
-                                        }) { Text("Entfernen") }
+                                        }, enabled = !hasLinkedLabel) { Text(if (hasLinkedLabel) "Etikett zuerst drucken" else "Entfernen") }
                                     }
                                 }
                             }
@@ -630,7 +633,12 @@ fun partnerUrl(provider: String): String = when (provider) {
                             }
                             OutlinedButton(onClick = {
                                 if (persist(emptyList())) status = "Sammelliste geleert."
-                            }, modifier = Modifier.fillMaxWidth()) { Text("ABGESCHLOSSENE LISTE LEEREN") }
+                            }, enabled = labelQueue.isEmpty() && pendingLabelFiles.isEmpty() && !labelImportInProgress &&
+                                !labelCommitInProgress && labelQueueError == null,
+                                modifier = Modifier.fillMaxWidth()) {
+                                Text(if (labelQueue.isEmpty() && pendingLabelFiles.isEmpty()) "ABGESCHLOSSENE LISTE LEEREN"
+                                    else "ZUERST ALLE ETIKETTEN ABSCHLIESSEN")
+                            }
                         }
                     }
                     if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
@@ -641,8 +649,13 @@ fun partnerUrl(provider: String): String = when (provider) {
                             color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     } else {
                         if (labelImportInProgress) Text("Etiketten werden geprüft und vorbereitet …", style = MaterialTheme.typography.bodySmall)
+                        if (pendingLabelFiles.isNotEmpty()) {
+                            Text(if (testMode) pendingLabelFiles.size.toString() + " nicht zugeordnete Etikettdatei(en) warten. Für die Partnerzuordnung Livebetrieb ausdrücklich aktivieren."
+                                else pendingLabelFiles.size.toString() + " Etikettdatei(en) warten auf Partnerzuordnung.",
+                                style = MaterialTheme.typography.bodySmall, color = Gold)
+                        }
                         if (labelQueue.isEmpty()) {
-                            Text("Noch keine Partneretiketten empfangen. PDF/Bild aus dem Partnerprogramm über Teilen an TRAKUNA senden.",
+                            if (pendingLabelFiles.isEmpty()) Text("Noch keine Partneretiketten empfangen. PDF/Bild aus dem Partnerprogramm über Teilen an TRAKUNA senden.",
                                 style = MaterialTheme.typography.bodySmall)
                         } else {
                         LazyColumn(Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -688,10 +701,13 @@ fun partnerUrl(provider: String): String = when (provider) {
                                         }
                                         Text("Verschlüsselt gespeichert. Bleibt bis zu deiner ausdrücklichen Bestätigung erhalten.",
                                             style = MaterialTheme.typography.bodySmall, color = TextMuted)
-                                        Button(onClick = { printLabel(label) }, enabled = !testMode && labelQueueError == null && linkedParcel != null,
-                                            modifier = Modifier.fillMaxWidth()) { Text("DRUCKEN") }
+                                        Button(onClick = { printLabel(label) }, enabled = !testMode && labelQueueError == null &&
+                                            linkedParcel != null && printingLabelId == null,
+                                            modifier = Modifier.fillMaxWidth()) {
+                                            Text(if (printingLabelId == label.id) "DRUCK WIRD VORBEREITET …" else "DRUCKEN")
+                                        }
                                         OutlinedButton(onClick = { confirmRemoveLabel = label },
-                                            enabled = !testMode && labelQueueError == null,
+                                            enabled = !testMode && labelQueueError == null && printingLabelId == null,
                                             modifier = Modifier.fillMaxWidth()) { Text("GEDRUCKT BESTÄTIGEN & ENTFERNEN") }
                                     }
                                 }
@@ -727,7 +743,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                         TextButton(onClick = { confirmLiveMode = false }) { Text("IM TESTMODUS BLEIBEN") }
                     }
                 )
-            } else if (pendingLabelFiles.isNotEmpty()) {
+            } else if (pendingLabelFiles.isNotEmpty() && !testMode) {
                 AlertDialog(
                     onDismissRequest = { },
                     title = { Text("Partneretiketten zuordnen") },
