@@ -97,12 +97,20 @@ class ParcelLabelQueueStore(context: Context) {
         require(plain.size >= 5 && plain.copyOfRange(0, 5).contentEquals("%PDF-".toByteArray(Charsets.US_ASCII))) {
             "Entschlüsseltes Etikett besitzt keine PDF-Signatur."
         }
+        val temporary = File(appContext.cacheDir, "trakuna-print-" + stored.id + ".part")
         val output = File(appContext.cacheDir, "trakuna-print-" + stored.id + ".pdf")
-        FileOutputStream(output).use { stream ->
-            stream.write(plain)
-            stream.fd.sync()
+        try {
+            FileOutputStream(temporary).use { stream ->
+                stream.write(plain)
+                stream.fd.sync()
+            }
+            require(temporary.renameTo(output)) { "Druckdatei konnte nicht sicher vorbereitet werden." }
+            output
+        } catch (error: Exception) {
+            temporary.delete()
+            output.delete()
+            throw error
         }
-        output
     }
 
     fun remove(entry: ParcelLabelEntry): Result<List<ParcelLabelEntry>> = runCatching {
