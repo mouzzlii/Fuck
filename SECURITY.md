@@ -11,6 +11,8 @@
 - Batch-Einträge werden vor dem Speichern auf Paketnummer, Partner, Duplikate und Größenlimits geprüft.
 - Eingehende Partneretiketten sind auf PDF/Bild begrenzt; Dateigrößen- und Signaturprüfung sind im Draft vorgesehen.
 - Partneretiketten und Warteschlangenmetadaten werden lokal mit Android Keystore/AES-GCM verschlüsselt. Druckdateien werden nur temporär entschlüsselt und aus dem Cache beim nächsten App-Start bereinigt.
+- Vor der Partnerzuordnung liegen geprüfte PDF-Dateien vorübergehend im privaten App-Cache (App-Sandbox, nicht in Backups); nach erfolgreicher Verschlüsselung oder bewusstem Verwerfen werden sie gelöscht. Vollständige unzugeordnete PDFs werden nach Neustart wiederhergestellt; unvollständige .part-Dateien nicht.
+- Jedes Etikett muss zusätzlich einem konkreten Paket derselben Partnergruppe zugeordnet sein. Der Druck prüft diese Verknüpfung erneut; ein fehlendes oder geändertes Paket sperrt den Druck.
 - Warteschlangeneinträge werden nicht nach Öffnen des Druckdialogs entfernt, sondern erst nach ausdrücklicher Bestätigung des Mitarbeiters.
 - Android-Backup bleibt deaktiviert; keine Cloud-Synchronisierung und keine direkte Netzwerk-API der App.
 - Alte verschlüsselte Sendungsregister-/Einzelcache-Präferenzen werden bei der Umstellung nicht gelöscht oder migriert; der v2.0-Code greift nicht mehr darauf zu.
