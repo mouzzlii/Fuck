@@ -45,7 +45,7 @@ Ein WLAN- oder Bluetooth-Drucker muss über einen kompatiblen Android-Druckdiens
 
 ## 4. Sammelliste leeren
 
-Erst wenn alle Partnergruppen bearbeitet wurden und die benötigten Etiketten übernommen/gedruckt sind, „Abgeschlossene Liste leeren“ verwenden. Die App fragt vor dem Entfernen nach Bestätigung.
+Jede Partnergruppe muss in der aktuellen Sitzung einmal geöffnet (im Testmodus simuliert) worden sein. Erst dann wird „Abgeschlossene Liste leeren“ freigeschaltet. Vor dem Entfernen fragt TRAKUNA ausdrücklich, ob alle externen Partnerbearbeitungen tatsächlich abgeschlossen sind. TRAKUNA kann den Abschluss im Geschäftskundenportal nicht selbst prüfen. Die benötigten Etiketten müssen außerdem übernommen und gedruckt bzw. bewusst verworfen sein.
 
 ## 5. Datenschutz und Fehler
 
