@@ -1,5 +1,12 @@
 # TRAKUNA – Hardwareinventar des ersten Paketshops
 
+## TRAKUNA 2.0 – Druckerziel und Abgrenzung (29.11.2026)
+
+Die nachfolgende Geräteliste dokumentiert bestehende Partner-Hardware am Paketshop. Diese Geräte und ihre Partnerprogramme bleiben unangetastet; TRAKUNA steuert keine Zebra-Handhelds und verwendet keinen DataWedge-Broadcast-Scanpfad.
+
+**TRAKUNA-Ziel:** ein gemeinsamer, separat mit dem Android-Smartphone verbundener Etikettendrucker für alle Partner. WLAN oder Bluetooth sind möglich, sofern das konkrete Modell über einen kompatiblen Android-Druckdienst/Herstellertreiber erreichbar ist. Druckermodell, unterstützte Druckersprache, Papier-/Etikettenformat und Verbindung sind noch vor Ort zu erheben. Keine Garantie für beliebige Drucker ohne Treiber.
+
+
 Stand: 23. November 2026  
 Quelle: Vor-Ort-Angaben des Paketshop-Mitarbeiters, Fotos/Ablesungen am Hermes-Handgerät und spätere Bestätigung, dass alle vier Zebra-Handhelds mit WLAN verbunden sind.
 
