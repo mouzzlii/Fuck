@@ -234,8 +234,10 @@ fun partnerUrl(provider: String): String = when (provider) {
                         Spacer(Modifier.weight(1f))
                         Text("${batch.size} Pakete", color = ElectricBlue, fontWeight = FontWeight.SemiBold)
                     }
-                    if (storageError != null) Text("ACHTUNG: Der verschlüsselte Sammelcache kann nicht gelesen werden: " + storageError + ". Vorhandene Daten werden nicht als leer behandelt oder überschrieben.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                               if (batch.isEmpty()) {
+                    if (storageError != null) {
+                        Text("ACHTUNG: Der verschlüsselte Sammelcache kann nicht gelesen werden: " + storageError + ". Vorhandene Daten werden nicht als leer behandelt oder überschrieben.",
+                            color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    } else if (batch.isEmpty()) {
                         Text("Noch keine Pakete gescannt.", style = MaterialTheme.typography.bodySmall)
                     } else {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -252,8 +254,8 @@ fun partnerUrl(provider: String): String = when (provider) {
                                             DropdownMenu(expanded = itemMenu, onDismissRequest = { itemMenu = false }) {
                                                 ParcelBatchRules.providers.forEach { option ->
                                                     DropdownMenuItem(text = { Text(option) }, onClick = {
-                                                        batch = batch.map { if (it.id == item.id) it.copy(carrier = option) else it }
-                                                        persist(batch.map { if (it.id == item.id) it.copy(carrier = option) else it }); itemMenu = false
+                                                        persist(batch.map { if (it.id == item.id) it.copy(carrier = option) else it })
+                                                        itemMenu = false
                                                     })
                                                 }
                                             }
@@ -271,7 +273,7 @@ fun partnerUrl(provider: String): String = when (provider) {
                                 Text("LISTE PRÜFEN & ÜBERGABE BESTÄTIGEN")
                             }
                         } else {
-                            Text("BESTÄTIGT – PARTNERÜBERGABE", fontWeight = FontWeight.Bold, color = Forest)
+                            Text("BESTÄTIGT – PARTNERÜBERGABE", fontWeight = FontWeight.Bold, color = Gold)
                             Text("Öffne jede Partnergruppe. Die zugehörigen Paketnummern werden gemeinsam kopiert.",
                                 style = MaterialTheme.typography.bodySmall)
                             grouped.forEach { (partner, parcels) ->
