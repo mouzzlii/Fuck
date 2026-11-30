@@ -48,6 +48,21 @@ class ParcelBatchStoreInstrumentedTest {
     }
 
     @Test
+    fun saveAndClearNeverOverwriteOrDeleteAnUnreadableEncryptedBatch() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("trakuna_parcel_batch_v1", Context.MODE_PRIVATE)
+        val damaged = "damaged-cache-value"
+        prefs.edit().putString("batch_aes_gcm_v1", damaged).commit()
+
+        val store = ParcelBatchStore(context)
+        val replacement = listOf(ParcelEntry("replacement", "Z4EIOR5P", "GLS", 3L))
+
+        assertTrue(store.save(replacement).isFailure)
+        assertTrue(store.clear().isFailure)
+        assertEquals(damaged, prefs.getString("batch_aes_gcm_v1", null))
+    }
+
+    @Test
     fun diagnosticsAreLocalAndNeverWriteParcelValuesOrExceptionMessages() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val log = File(context.filesDir, "trakuna-diagnostics.log")
