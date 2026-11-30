@@ -93,6 +93,8 @@ class ParcelBatchStore(context: Context) {
 
     @Synchronized
     fun save(entries: List<ParcelEntry>): Result<Unit> = runCatching {
+        // Fail closed: never replace an existing cache that cannot be decrypted or validated.
+        load().getOrThrow()
         val payload = ParcelBatchCodec.encode(entries)
         val encrypted = encrypt(payload)
         check(prefs.edit().putString(KEY_ENCRYPTED, encrypted).commit()) {
@@ -102,6 +104,8 @@ class ParcelBatchStore(context: Context) {
 
     @Synchronized
     fun clear(): Result<Unit> = runCatching {
+        // A damaged/locked cache must remain recoverable; clearing requires a successful read first.
+        load().getOrThrow()
         check(prefs.edit().remove(KEY_ENCRYPTED).commit()) {
             "Sammelliste konnte nicht sicher geleert werden."
         }
