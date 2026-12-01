@@ -14,7 +14,8 @@ data class ParcelEntry(
     val id: String,
     val code: String,
     val carrier: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val rawCode: String = code
 )
 
 object ParcelBatchRules {
@@ -37,6 +38,7 @@ object ParcelBatchRules {
             require(ParcelCodeRules.isValid(it.code)) { "Ungültige Paketnummer." }
             require(it.carrier in providers) { "Unbekannter Paketpartner." }
             require(it.createdAt > 0L) { "Ungültiger Erfassungszeitpunkt." }
+            require(it.rawCode.isNotBlank() && it.rawCode.length <= 200) { "Ungültiger Originalscan." }
         }
     }
 
@@ -50,7 +52,7 @@ object ParcelBatchCodec {
     fun encode(entries: List<ParcelEntry>): String {
         ParcelBatchRules.validate(entries)
         return entries.joinToString("\n") { item ->
-            listOf(item.id, item.code, item.carrier, item.createdAt.toString())
+            listOf(item.id, item.code, item.carrier, item.createdAt.toString(), item.rawCode)
                 .joinToString("|") { encoder.encodeToString(it.toByteArray(Charsets.UTF_8)) }
         }
     }
@@ -62,7 +64,7 @@ object ParcelBatchCodec {
         require(lines.size <= ParcelBatchRules.MAX_ITEMS) { "Gespeicherte Sammelliste enthält zu viele Pakete." }
         val entries = lines.map { line ->
             val fields = line.split('|')
-            require(fields.size == 4) { "Ein Eintrag der Sammelliste ist beschädigt." }
+            require(fields.size in 4..5) { "Ein Eintrag der Sammelliste ist beschädigt." }
             val decoded = fields.map { field ->
                 val bytes = decoder.decode(field)
                 String(bytes, Charsets.UTF_8)
@@ -71,7 +73,8 @@ object ParcelBatchCodec {
                 id = decoded[0],
                 code = decoded[1],
                 carrier = decoded[2],
-                createdAt = decoded[3].toLongOrNull() ?: error("Erfassungszeitpunkt ist beschädigt.")
+                createdAt = decoded[3].toLongOrNull() ?: error("Erfassungszeitpunkt ist beschädigt."),
+                rawCode = decoded.getOrNull(4) ?: decoded[1]
             )
         }
         ParcelBatchRules.validate(entries)
