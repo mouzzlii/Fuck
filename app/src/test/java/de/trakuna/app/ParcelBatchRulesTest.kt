@@ -86,3 +86,20 @@ class ParcelBatchRulesTest {
         assertEquals("Z4EIOR5P", ParcelCodeRules.extract("Z4EIOR5P"))
     }
 }
+
+    @Test
+    fun codecPreservesOriginalScannerValueAlongsideNormalizedCode() {
+        val entry = ParcelEntry("raw-scan-1", "Z4EIOR5P", "GLS", 1234L, "]C1Z4EIOR5P")
+        val restored = ParcelBatchCodec.decode(ParcelBatchCodec.encode(listOf(entry))).single()
+        assertEquals("Z4EIOR5P", restored.code)
+        assertEquals("]C1Z4EIOR5P", restored.rawCode)
+    }
+
+    @Test
+    fun codecReadsPreviousFourFieldBatchRows() {
+        val legacy = listOf("legacy-id", "Z4EIOR5P", "GLS", "1234")
+            .joinToString("|") { java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(it.toByteArray(Charsets.UTF_8)) }
+        val restored = ParcelBatchCodec.decode(legacy).single()
+        assertEquals("Z4EIOR5P", restored.code)
+        assertEquals("Z4EIOR5P", restored.rawCode)
+    }
