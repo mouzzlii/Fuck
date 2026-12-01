@@ -23,7 +23,7 @@
 
 ## Noch nicht verifiziert
 
-- GitHub Actions führt für PR #36 derzeit keine Pull-Request-Prüfung aus. Das vorhandene Android-Workflowfile startet nur bei Push auf `main` oder manuellem `workflow_dispatch`; für PR #36 liegt kein CI-Lauf vor.
+- GitHub Actions führte für PR #36 zunächst keine Pull-Request-Prüfung aus. Der bestehende Workflow startete nur bei Push auf `main` oder manuellem `workflow_dispatch`. Ein separater, read-only Workflow-Änderungs-PR [#40](https://github.com/mouzzlii/Fuck/pull/40) ergänzt den Pull-Request-Trigger; erst nach dessen Übernahme auf `main` kann PR #36 automatisch geprüft werden.
 - Vollständiger Gradle-Build, Unit-Tests, Android-Lint und Instrumentierung sind nicht bestätigt.
 - Keine APK aus dem aktuellen Head als erfolgreich gebaut oder installiert behauptet.
 - Kein Test auf dem Pixel mit Google Code Scanner/Kamera.
