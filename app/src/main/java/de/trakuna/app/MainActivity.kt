@@ -483,7 +483,7 @@ fun addParcel(raw: String) {
     if (carrier !in ParcelBatchRules.providers) { status = "Bitte zuerst den richtigen Paketpartner auswählen."; return }
     if (ParcelBatchRules.alreadyCollected(batch, normalized)) { status = "Dieses Paket ist bereits in der Sammelliste."; return }
     if (batch.size >= ParcelBatchRules.MAX_ITEMS) { status = "Die Sammelliste ist auf " + ParcelBatchRules.MAX_ITEMS + " Pakete begrenzt."; return }
-    val next = batch + ParcelEntry(UUID.randomUUID().toString(), normalized, carrier)
+    val next = batch + ParcelEntry(UUID.randomUUID().toString(), normalized, carrier, rawCode = raw.trim().take(200))
     if (persist(next)) {
         code = ""
         status = "Paket zur Sammelliste hinzugefügt."
@@ -496,7 +496,7 @@ fun partnerUrl(provider: String): String = when (provider) {
             "DPD" -> "https://business.dpd.at/"
             "GLS" -> "https://gls-group.com/authenticate?allowed_locales=en-AT%2Cde-AT&locale=de-AT"
             "UPS" -> "https://www.campusship.ups.com/"
-            "DHL" -> "https://www.dhl.com/at-en/home/login.html"
+            "DHL" -> "https://www.dhl.com/at-de/home/login.html"
             "FedEx" -> "https://www.fedex.com/de-at/shipping-tools/online-shipping.html"
             else -> error("Unbekannter Paketpartner")
         }
