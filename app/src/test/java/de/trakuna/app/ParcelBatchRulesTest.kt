@@ -85,7 +85,14 @@ class ParcelBatchRulesTest {
     fun plainAlphanumericParcelCodeWithDigitsIsAcceptedWithoutCarrierGuessing() {
         assertEquals("Z4EIOR5P", ParcelCodeRules.extract("Z4EIOR5P"))
     }
-}
+
+    @Test
+    fun extractsAllPreviouslyReportedTrackingSamplesWithoutGuessingCarrier() {
+        assertEquals("Z4EIOR5P", ParcelCodeRules.extract("]C1Z4EIOR5P"))
+        assertEquals("31220879741", ParcelCodeRules.extract("31220879741"))
+        assertEquals("1041606105947440140304", ParcelCodeRules.extract("1041606105947440140304"))
+        assertEquals("8721335813708", ParcelCodeRules.extract("8721335813708"))
+    }
 
     @Test
     fun codecPreservesOriginalScannerValueAlongsideNormalizedCode() {
@@ -103,3 +110,4 @@ class ParcelBatchRulesTest {
         assertEquals("Z4EIOR5P", restored.code)
         assertEquals("Z4EIOR5P", restored.rawCode)
     }
+}
