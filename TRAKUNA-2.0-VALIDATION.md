@@ -1,0 +1,53 @@
+# TRAKUNA 2.0 – Implementierungs- und Abnahmestatus
+
+**Stand:** 01.12.2026  
+**Repository:** `mouzzlii/Fuck`  
+**Arbeitszweig:** `docs/trakuna-minimal-scope`  
+**PR:** [#36 – TRAKUNA 2.0](https://github.com/mouzzlii/Fuck/pull/36)  
+**Status:** Draft – nicht releasefähig
+
+## Umgesetzt im aktuellen Draft
+
+- Mehrfachscan mit Google Code Scanner und manueller Eingabe; Partner wird vor jedem Scan ausdrücklich gewählt.
+- Lokale AES-GCM-verschlüsselte Sammelliste, Dublettenprüfung, Partnerkorrektur und Bestätigung vor externer Aktion.
+- Testmodus standardmäßig aktiv; externe Portalöffnung, Kopieren und echter Druck bleiben im Testmodus gesperrt.
+- Partneretiketten können im Livebetrieb über Android Teilen empfangen, als PDF geprüft, verschlüsselt in eine persistente Warteschlange übernommen, einem Paket zugeordnet und über Android Print Framework ausgegeben werden.
+- Diagnoseprotokoll speichert nur Ereignistypen/Fehler, keine Paketnummern oder Etiketteninhalte.
+- Originalscan wird zusätzlich zum normalisierten Paketcode verschlüsselt gespeichert. Der Batch-Codec liest auch bisherige Vier-Feld-Einträge weiter.
+- Android `versionCode` auf **57** angehoben; vorheriger Testzweig verwendete bereits 56.
+
+## Isolierte technische Prüfung
+
+- **8 Kotlin-Prüfungen bestanden** mit lokalem Kotlin-Compiler 1.9.0 / Java 21: AIM-Prefix-Entfernung, GLS-alphanumerischer Code, QR-Parameter, Ablehnung nicht unterstützter URL-Schemata, Raw-Scan-Erhalt, Rückwärtskompatibilität des alten Vier-Feld-Formats und Partnergruppierung.
+- Das ist ausdrücklich **kein** Android-/Gradle-Build und kein Ersatz für Repository-Unit-Tests.
+
+## Noch nicht verifiziert
+
+- GitHub Actions führt für PR #36 derzeit keine Pull-Request-Prüfung aus. Das vorhandene Android-Workflowfile startet nur bei Push auf `main` oder manuellem `workflow_dispatch`; für PR #36 liegt kein CI-Lauf vor.
+- Vollständiger Gradle-Build, Unit-Tests, Android-Lint und Instrumentierung sind nicht bestätigt.
+- Keine APK aus dem aktuellen Head als erfolgreich gebaut oder installiert behauptet.
+- Kein Test auf dem Pixel mit Google Code Scanner/Kamera.
+- Keine reale Anmeldung oder Partnerübergabe mit Shop-Zugangsdaten.
+- Kein physischer WLAN-/Bluetooth-Druckertest. Android Print Framework zeigt den Systemdruckdialog; genau ein dauerhaft ausgewählter Drucker ist am konkreten Gerät noch abzunehmen.
+- Keine stabile Betreiber-Signierung konfiguriert. Debug-APKs können je CI-Lauf unterschiedliche Signaturen haben; ein Update über eine bereits installierte Debug-Version ist daher nicht garantiert.
+
+## Daten- und Update-Sperre
+
+- Der alte v1.x-`ShipmentStore`-/Handoff-Datenbestand wird im v2.0-Code nicht mehr gelesen. Die bisherigen SharedPreferences werden vom neuen Code nicht absichtlich gelöscht, sind aber in v2.0 nicht sichtbar und werden nicht migriert.
+- **Nicht über eine bestehende Installation mit wichtigen lokalen Daten installieren und die alte App nicht deinstallieren**, bevor ein getesteter Export-/Migrationsweg feststeht.
+- `versionCode 57` behebt nur die Versionsreihenfolge gegenüber Version 56; es löst keine Signaturinkompatibilität und keine Migration alter Datensätze.
+- Die Zugangsdaten für Partnerportale werden nicht in TRAKUNA gespeichert. Die Anmeldung bleibt im jeweiligen Browser/Partnerportal; falls gewünscht, kann dessen Passwortmanager die Zugangsdaten verwalten.
+
+## Partnerziele – Recherche
+
+- Österreichische Post Post-Labelcenter: `https://plc.post.at/` – offizielle Post-Seite beschreibt PLC als Geschäftskunden-Versandsoftware.
+- DPD Business: `https://business.dpd.at/`.
+- Hermes Österreich Geschäftskundenbereich: `https://www.myhermes.at/geschaeftskunden/uebersicht/`; die genaue vertragsspezifische Portal-Loginadresse ist nicht öffentlich eindeutig belegt.
+- GLS YourGLS: offizieller Login-Link auf der GLS-Austria-Geschäftskundenseite.
+- UPS CampusShip: offizieller UPS-Businessversanddienst; Zugang hängt von einem freigeschalteten CampusShip-Konto ab.
+- DHL Österreich: `https://www.dhl.com/at-de/home/login.html` – allgemeiner Kundenportal-Einstieg; das passende DHL-Produktportal hängt vom Vertrag ab.
+- FedEx Österreich: `https://www.fedex.com/de-at/shipping-tools/online-shipping.html` – offizieller FedEx Ship Manager.
+
+## Freigabekriterien
+
+PR bleibt Draft, bis der Android-Build/CI, die sichere Update-/Datenstrategie, die Installation auf dem Pixel, die Testmodus-Sperren, die tatsächlichen Partnerzugänge und der physische Druckertest nachweislich geprüft sind. Keine echten Paketaktionen ohne ausdrückliche Livefreigabe.
