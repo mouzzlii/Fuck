@@ -18,7 +18,7 @@ android {
         applicationId = "de.trakuna.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 55
+        versionCode = 57
         versionName = "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
