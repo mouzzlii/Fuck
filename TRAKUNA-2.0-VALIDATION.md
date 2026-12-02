@@ -34,7 +34,9 @@
 
 ## Daten- und Update-Sperre
 
-- Der alte v1.x-`ShipmentStore`-/Handoff-Datenbestand wird im v2.0-Code nicht mehr gelesen. Die bisherigen SharedPreferences werden vom neuen Code nicht absichtlich gelöscht, sind aber in v2.0 nicht sichtbar und werden nicht migriert.
+- Der alte v1.x-`ShipmentStore`-/Handoff-Datenbestand wird im v2.0-Code nicht mehr gelesen. Der alte Store verwendete `SharedPreferences("trakuna_shipments")`, den verschlüsselten Schlüssel `records_encrypted_v2` (Legacy-Klartext: `records_v1`) und den Android-Keystore-Alias `de.trakuna.app.shipments.aes.v1`. V2 verwendet stattdessen `trakuna_parcel_batch_v1` und `de.trakuna.app.parcel_batch.aes.v1`; eine automatische Übernahme ist nicht implementiert.
+- Beide Stände verwenden weiterhin `applicationId = "de.trakuna.app"`; V1 hatte `versionCode 54`, V2 `versionCode 57`. Ein Android-In-place-Update kann die privaten App-Daten grundsätzlich erhalten, wenn Paket-ID und installierte Signatur kompatibel sind. Das bedeutet jedoch **nicht**, dass V2 den alten Datenbestand lesen kann. Der alte SharedPreferences-Bestand wird vom neuen Code nicht absichtlich gelöscht, ist aber in V2 nicht sichtbar.
+- Die Debug-/Release-Signatur ist nicht als kompatibel nachgewiesen. Keine Debug-APK über eine bestehende Shop-Installation installieren. Vor einem realen Update muss entweder ein von V1 erzeugter, geprüfter JSON-Backup-Export vorhanden sein oder eine getestete, verlustfreie Migrationsfunktion entwickelt und abgenommen werden.
 - **Nicht über eine bestehende Installation mit wichtigen lokalen Daten installieren und die alte App nicht deinstallieren**, bevor ein getesteter Export-/Migrationsweg feststeht.
 - `versionCode 57` behebt nur die Versionsreihenfolge gegenüber Version 56; es löst keine Signaturinkompatibilität und keine Migration alter Datensätze.
 - Die Zugangsdaten für Partnerportale werden nicht in TRAKUNA gespeichert. Die Anmeldung bleibt im jeweiligen Browser/Partnerportal; falls gewünscht, kann dessen Passwortmanager die Zugangsdaten verwalten.
