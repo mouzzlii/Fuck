@@ -23,7 +23,8 @@
 
 ## Noch nicht verifiziert
 
-- GitHub Actions führte für PR #36 zunächst keine Pull-Request-Prüfung aus. Der bestehende Workflow startete nur bei Push auf `main` oder manuellem `workflow_dispatch`. Ein separater, read-only Workflow-Änderungs-PR [#40](https://github.com/mouzzlii/Fuck/pull/40) ergänzt den Pull-Request-Trigger; erst nach dessen Übernahme auf `main` kann PR #36 automatisch geprüft werden.
+- Der read-only Workflow-Änderungs-PR [#40](https://github.com/mouzzlii/Fuck/pull/40) wurde mit Commit `b6c722779c427abd2bd687e5f994b9a635193600` in `main` übernommen. Die aktuelle `.github/workflows/android.yml` enthält nun `pull_request` für Änderungen an `app/**` und den Build-Konfigurationsdateien; der Workflow ist read-only und nutzt keine Deployments.
+- Für den aktuellen PR-#36-Head `8605d517260113f8af146c76eb73caddacb640ee` liefert GitHub weiterhin keinen zugehörigen Workflow-Lauf und keinen Combined-Status. Der Android-/Gradle-Build, Repository-Unit-Tests, Android-Lint und Instrumentierung sind daher weiterhin **nicht bestätigt**. Eine Synchronisierung des PR-Zweigs mit `main` bzw. eine neue PR-Aktualisierung ist erforderlich, um den Trigger praktisch nachzuweisen.
 - Vollständiger Gradle-Build, Unit-Tests, Android-Lint und Instrumentierung sind nicht bestätigt.
 - Keine APK aus dem aktuellen Head als erfolgreich gebaut oder installiert behauptet.
 - Kein Test auf dem Pixel mit Google Code Scanner/Kamera.
