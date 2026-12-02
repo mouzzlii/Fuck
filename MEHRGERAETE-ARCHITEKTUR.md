@@ -1,5 +1,8 @@
 # TRAKUNA – sichere Mehrgerätearchitektur
 
+> **ZURÜCKGESTELLT:** Mehrgerätebetrieb, Cloud-Synchronisierung, Rollen und zentrale Datenhaltung gehören nicht zum aktuellen TRAKUNA 2.0. Die App bleibt lokal auf einem Android-Smartphone. Die folgenden Architekturüberlegungen sind nur spätere Optionen und keine aktuelle Implementierungsanforderung.
+
+
 Stand: 23. November 2026  
 Status: Architekturentscheidung vorbereitet – **noch nicht implementiert**.
 

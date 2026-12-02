@@ -1,5 +1,8 @@
 # TRAKUNA – Anfrage an die vier Paketdienst-Partner
 
+> **ÜBERHOLT – NICHT UNVERÄNDERT SENDEN:** Diese vorbereitete Anfrage betrifft die frühere Idee, vier Paketshop-Vorgänge und Partner-APIs in TRAKUNA abzubilden. Der aktuelle v2.0-Umfang ist deutlich schlanker: mehrere Pakete sammeln, nach ausdrücklicher Bestätigung gruppiert die Geschäftskundenportale öffnen, Partneretiketten an TRAKUNA zurückgeben und drucken. Keine Tracking-/Lagerfunktion und keine API-Buchung. Eine neue Partneranfrage müsste genau diesen Umfang beschreiben und vor dem Versand geprüft werden. Siehe [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md).
+
+
 Stand: 23. November 2026
 
 Dieses Dokument ist eine vorbereitete Anfrage für die zuständigen Partnerbetreuungen. Es werden keine API-Zugangsdaten, Passwörter oder Kundendaten benötigt oder mitgesendet.

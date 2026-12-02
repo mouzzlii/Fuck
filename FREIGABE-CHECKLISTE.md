@@ -1,5 +1,46 @@
 # TRAKUNA – Freigabe-Checkliste für den echten Paketshop
 
+> **NEUER FREIGABESTAND – TRAKUNA 2.0 (29.11.2026):** Die nachfolgende Version-1.53-Checkliste ist historisch und darf nicht als Freigabe für 2.0 verwendet werden. Maßgeblich ist der aktuelle [Minimalumfang](TRAKUNA-MINIMAL-KONZEPT.md).
+
+## TRAKUNA 2.0 – aktuelle Abnahme
+
+- [ ] Aktueller Draft-Code kompiliert; Gradle-Build erfolgreich.
+- [ ] Unit-Tests einschließlich Batchregeln und Codec erfolgreich.
+- [ ] Android-Instrumentierung: verschlüsselter Batchspeicher bleibt nach Neustart erhalten; beschädigter Speicher wird nicht überschrieben.
+- [ ] Android-Lint und Manifest-Sicherheitsprüfungen erfolgreich.
+- [ ] APK auf dem echten Pixel installiert und gestartet.
+- [ ] Google Code Scanner funktioniert; EAN/UPC-Produktcodes werden nicht als Paketnummer übernommen.
+- [ ] Partner muss vor dem Scan gewählt werden; sieben Partner sind auswählbar.
+- [ ] Mehrfachscan, Duplikatprüfung, Partnerkorrektur und Bestätigung funktionieren.
+- [ ] Partnergruppen öffnen die richtigen Geschäftskundenportale und kopieren die zugehörigen Paketnummern.
+- [ ] PDF- und Bildetikett können aus dem Partnerprogramm an TRAKUNA geteilt werden.
+- [ ] WLAN-Drucker über Android-Druckdienst getestet.
+- [ ] Bluetooth-Drucker über Android-Druckdienst getestet.
+- [ ] Etikettenformat, Barcodequalität und physischer Ausdruck geprüft.
+- [ ] Kein Tracking und kein Lagerbereich in der Oberfläche.
+- [ ] Produktionsfreigabe erst nach vollständiger Geräte-/Portal-/Druckabnahme.
+
+- [ ] Neuinstallation startet im Testmodus.
+- [ ] Diagnoseprotokoll bleibt lokal/begrenzt und enthält keine Paketnummern, Namen, Portal-URLs oder Etiketteninhalte.
+- [ ] Testmodus simuliert Partnergruppen und öffnet kein Portal, kopiert keine Paketnummern und übernimmt/druckt keine echten Partneretiketten.
+- [ ] Mehrere Etikettdateien eines Partners können in einem Teilen-Vorgang übernommen werden.
+- [ ] Etiketten und Metadaten sind verschlüsselt und bleiben nach App-Neustart in der Warteschlange.
+- [ ] Jedes Etikett kann ausdrücklich einem einzelnen Paket desselben Partners zugeordnet werden.
+- [ ] Ohne gültige Paketzuordnung bleibt der Druck gesperrt; veraltete Zuordnungen werden ebenfalls blockiert.
+- [ ] Druckdialog allein entfernt kein Etikett; Entfernung erfolgt erst nach ausdrücklicher Bestätigung.
+- [ ] Ein Etikett eines Partners überschreibt niemals ein anderes Etikett.
+- [ ] Jedes Etikett muss einem Paket desselben Partners zugeordnet sein; Druck prüft die Verknüpfung erneut.
+- [ ] Zugeordnete Pakete können nicht entfernt oder auf einen anderen Partner umgestellt werden, solange das Etikett in der Warteschlange liegt.
+- [ ] Sammelliste kann nicht geleert werden, solange Etiketten oder unzugeordnete Importdateien warten.
+- [ ] Vollständige unzugeordnete PDFs werden nach Neustart wiederhergestellt; unvollständige .part-Dateien nicht.
+- [ ] Wiederholter Import derselben wartenden Datei nach Neustart erzeugt keinen doppelten Warteschlangeneintrag.
+- [ ] Limits werden eingehalten: maximal 20 MB je Etikett, 20 Dateien je Teilen-Vorgang, 100 Warteschlangeneinträge und 100 MB Gesamtgröße.
+- [ ] Livebetrieb erfordert sichtbaren Schalter plus ausdrückliche Warnbestätigung.
+- [ ] Wechsel zwischen Modi setzt die Listenbestätigung zurück.
+
+**Status dieser Änderung:** Code ist im Draft-Zweig angelegt; der neue Build und die neuen Tests sind noch nicht als erfolgreich nachgewiesen. Kein echter Geräte- oder Druckertest behauptet.
+
+
 Stand: App-Version 1.53 (versionCode 54) · CI-Build 45293985061 erfolgreich (Debug-Testpaket; nicht produktiv signiert)
 
 Diese Liste trennt automatisiert prüfbare Softwarequalität von Nachweisen, die nur am echten Gerät, mit dem jeweiligen Paketdienst oder durch den Betreiber erbracht werden können. Ein leeres Feld bedeutet **nicht freigegeben**.

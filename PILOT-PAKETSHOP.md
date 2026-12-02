@@ -1,9 +1,18 @@
 # TRAKUNA – Pilotpaket für den ersten Paketshop
 
-**WLAN- und Startanleitung:** [WLAN-STARTVORBEREITUNG.md](WLAN-STARTVORBEREITUNG.md) – Vorbereitung für den ersten Start und den DataWedge-Test.
+> **TRAKUNA 2.0 – neuer Pilotumfang (29.11.2026):** Der nachfolgende Pilottext enthält frühere Annahme-/Abhol-/Retourenabläufe. Für Version 2.0 gilt ausschließlich der Mehrfachscan- und Partnerübergabeablauf aus [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md). Keine Sendungsverfolgung, kein Lagersystem, keine Zebra-/DataWedge-Steuerung. Partnerumfang: Österreichische Post, Hermes, DPD, GLS, UPS, DHL und FedEx. Ein Paketpartner wird vor dem Scan ausgewählt; nach Bestätigung werden Paketnummern je Partner gruppiert an das Geschäftskundenportal übergeben. PDF/Bildetiketten gehen an TRAKUNA zurück und von dort über Android Print Framework zum Druckdienst.
+
+**Testmodus für Shopmitarbeiter:** Neue Installationen starten im Testmodus. Scans, Cache und Partnergruppierung können erprobt werden, ohne Paketnummern weiterzugeben, echte Partnerportale zu öffnen oder Partneretiketten zu übernehmen/drucken. Livebetrieb nur nach ausdrücklicher Bestätigung und nur mit autorisierten Test-/Produktivsendungen.
+
+**Etikettenwarteschlange:** Partneretiketten werden je Partner verschlüsselt gesammelt, jedem Etikett wird ein konkretes Paket desselben Partners zugeordnet und einzeln gedruckt. Erst die ausdrückliche Bestätigung nach tatsächlichem Ausdruck entfernt einen Eintrag.
+
+**Pilot bleibt Testbetrieb:** Nur erfundene Testdaten oder ausdrücklich freigegebene Testsendungen verwenden. Reale Partnerportale und Drucker erst nach Freigabe und Abnahme verwenden.
 
 
-Stand: 24. November 2026 · Testversion 1.53 (versionCode 54) · CI-Lauf 45293985061 erfolgreich (Debug-Testpaket)
+**WLAN- und Drucker-Startanleitung:** [DRUCKER-START.md](DRUCKER-START.md) – Vorbereitung für die Android-Druckdienste und den ersten Paketshop-Test.
+
+
+Historischer Stand: 24. November 2026 · Version 1.53 (versionCode 54) · CI-Lauf 45293985061. Dieser Nachweis gilt nicht für v2.0; ein aktueller v2.0-Android-Build ist noch nicht nachgewiesen.
 
 ## 1. Zweck und Freigabestatus
 

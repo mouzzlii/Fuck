@@ -1,5 +1,8 @@
 # TRAKUNA – WLAN- und Startvorbereitung für den ersten Paketshop
 
+> **HISTORISCH / NICHT V2.0:** Die folgenden WLAN-/DataWedge-Vorbereitungen betreffen frühere Zebra-Scanner- und Partnergeräte-Tests. TRAKUNA 2.0 verwendet Google Code Scanner auf dem Android-Smartphone und steuert keine Zebra-Handgeräte. Für den Druck sind Android-Druckdienste und der konkrete gemeinsame WLAN-/Bluetooth-Drucker einzurichten. Siehe [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md).
+
+
 Stand: 24. November 2026
 
 ## Ziel

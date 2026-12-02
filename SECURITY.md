@@ -1,5 +1,29 @@
 # Sicherheits- und Datenschutzstatus
 
+## TRAKUNA 2.0 – aktueller Sicherheitsrahmen (29.11.2026)
+
+- Testmodus ist bei Neuinstallation standardmäßig aktiv und blockiert externe Partneraktionen sowie die Übernahme/den Druck echter Partneretiketten.
+- Livebetrieb wird nur nach expliziter Bestätigung freigeschaltet; ein Moduswechsel setzt die Sammellistenbestätigung zurück.
+- Paketpartner wird vor dem Scan ausdrücklich gewählt; es gibt keine automatische Carrier-Zuordnung.
+- Diagnoseprotokoll bleibt lokal, ist begrenzt und speichert nur Zeitstempel, Ereignisname und Fehlertyp; keine Paketnummern, Namen, Portal-URLs oder Etiketteninhalte.
+- Die Sammelliste wird im Draft-Code lokal mit Android Keystore und AES-GCM verschlüsselt.
+- Cache-Lesefehler dürfen nicht als leere Liste erscheinen und dürfen vorhandene Daten nicht überschreiben.
+- Batch-Einträge werden vor dem Speichern auf Paketnummer, Partner, Duplikate und Größenlimits geprüft.
+- Eingehende Partneretiketten sind auf PDF/Bild begrenzt; Größen-, PDF-Header-/EOF-Prüfung und atomare Staging-Dateien sind im Draft-Code umgesetzt. Android-Instrumentierung dafür ist noch nicht gelaufen.
+- Partneretiketten und Warteschlangenmetadaten werden lokal mit Android Keystore/AES-GCM verschlüsselt. Druckdateien werden nur temporär entschlüsselt und aus dem Cache beim nächsten App-Start bereinigt.
+- Vor der Partnerzuordnung liegen geprüfte PDF-Dateien vorübergehend im privaten App-Cache (App-Sandbox, nicht in Backups); nach erfolgreicher Verschlüsselung oder bewusstem Verwerfen werden sie gelöscht. Vollständige unzugeordnete PDFs werden nach Neustart wiederhergestellt; unvollständige .part-Dateien nicht.
+- Jedes Etikett muss zusätzlich einem konkreten Paket derselben Partnergruppe zugeordnet sein. Der Druck prüft diese Verknüpfung erneut; ein fehlendes oder geändertes Paket sperrt den Druck.
+- Warteschlangeneinträge werden nicht nach Öffnen des Druckdialogs entfernt, sondern erst nach ausdrücklicher Bestätigung des Mitarbeiters.
+- Android-Backup bleibt deaktiviert; keine Cloud-Synchronisierung und keine direkte Netzwerk-API der App.
+- Alte verschlüsselte Sendungsregister-/Einzelcache-Präferenzen werden bei der Umstellung nicht gelöscht oder migriert; der v2.0-Code greift nicht mehr darauf zu.
+- Google Code Scanner nutzt die Google-Play-Services-Scanneroberfläche; TRAKUNA fordert keine Kamera-Berechtigung für einen eigenen Kamera-Preview-Pfad an.
+- Externe Geschäftskundenportale werden im Browser geöffnet. TRAKUNA speichert keine Partnerpasswörter und behauptet keine automatische Formularübermittlung.
+- Der Druck läuft über Android Print Framework und installierte Druckdienste. WLAN/Bluetooth-Unterstützung hängt vom konkreten Druckdienst/Treiber ab.
+- Keine Sendungsverfolgung und kein Lagersystem.
+
+**Prüfstatus:** Sicherheitslogik ist im Draft-Code angelegt; Unit-/Instrumentierungstests und echter Android-Test sind nach den aktuellen Änderungen noch nicht als erfolgreich nachgewiesen.
+
+
 ## Bereits im Projekt umgesetzt
 
 - Die Migration verschlüsselter Paketdatensätze entfernt einen alten Klartextbestand erst nach erfolgreicher Entschlüsselung und vollständiger Validierung der Datensatzstruktur.

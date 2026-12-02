@@ -1,5 +1,8 @@
 # TRAKUNA – Schnittstellenvertrag für Partner-Betriebssoftware
 
+> **HISTORISCH / NICHT V2.0:** Dieses Dokument beschreibt frühere Android-Intent-Übergaben an Partner-Apps und DataWedge-/Carrier-Integrationen. Diese Wege gehören nicht zum aktuellen TRAKUNA-2.0-Kernablauf und dürfen nicht implementiert oder als verfügbar dargestellt werden. Version 2.0 öffnet nach ausdrücklicher Bestätigung das jeweilige Geschäftskundenportal und kopiert die Paketnummern gruppiert. Partneretiketten kommen über Android „Teilen“ als PDF/Bild zurück zu TRAKUNA. Keine automatische Carrier-App-Auswahl, keine Intent-Extras an Partner-Apps, keine API-Buchung. Siehe [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md).
+
+
 Stand: App-Version 1.53 (versionCode 54)
 
 ## Zweck

@@ -1,4 +1,22 @@
-# TRAKUNA – Integrationsrecherche für die vier Start-Paketdienste
+# TRAKUNA – Geschäftskundenportale und historische Integrationsrecherche
+
+> **TRAKUNA 2.0 – verbindliche Abgrenzung (29.11.2026):** Diese Recherche beschreibt mögliche offizielle Carrier-Schnittstellen aus früheren Planungsständen. Sie ist keine Freigabe und keine Implementierung. TRAKUNA 2.0 nutzt vorerst nur die Geschäftskundenportale von Österreichischer Post, Hermes, DPD, GLS, UPS, DHL und FedEx: Paketpartner wird vor dem Scan ausdrücklich gewählt; nach Bestätigung kopiert TRAKUNA die Paketnummern gruppiert und öffnet das jeweilige Portal. Keine Carrier-API, automatische Buchung, Tracking-Abfrage oder automatische Formularbefüllung. Diese Recherche bleibt ausschließlich als spätere Integrationsgrundlage erhalten. Maßgeblich ist [TRAKUNA-MINIMAL-KONZEPT.md](TRAKUNA-MINIMAL-KONZEPT.md).
+
+## Aktuelle Geschäftskunden-Einstiege für TRAKUNA 2.0
+
+| Partner | Offizieller Einstieg |
+|---|---|
+| Österreichische Post | https://plc.post.at/ |
+| Hermes | https://www.myhermes.at/geschaeftskunden/uebersicht/ |
+| DPD | https://business.dpd.at/ |
+| GLS / YourGLS | https://gls-group.com/authenticate?allowed_locales=en-AT%2Cde-AT&locale=de-AT |
+| UPS / CampusShip | https://www.campusship.ups.com/ |
+| DHL Customer Portals | https://www.dhl.com/at-en/home/login.html |
+| FedEx Ship Manager | https://www.fedex.com/de-at/shipping-tools/online-shipping.html |
+
+Diese Links sind Einstiegspunkte zu den Geschäftskundenportalen, keine API-Integrationen. Sie werden im aktuellen App-Stand nach bestätigter Partnergruppe geöffnet. DHL führt zu den offiziellen DHL-Kundenportalen; FedEx führt zum Online-FedEx-Ship-Manager; GLS öffnet den offiziellen Authentifizierungs-Einstieg mit Auswahl für YourGLS und GLS-ONE.
+
+
 
 Stand: 23. November 2026  
 Priorität: **DPD · GLS · Hermes · UPS**
