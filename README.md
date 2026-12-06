@@ -1,3 +1,5 @@
+> **Quellenhinweis – 06.12.2026:** Dieses Repository enthält die frühere TRAKUNA-1.x-App (Version 1.53 / versionCode 54) und bleibt als historische/stabile Referenz erhalten. Die aktuelle TRAKUNA-2.0-Android-Entwicklung wird ausschließlich in [mouzzlii/Pakete-Scanner](https://github.com/mouzzlii/Pakete-Scanner) fortgeführt; der aktuelle Teststand liegt in [PR #36](https://github.com/mouzzlii/Pakete-Scanner/pull/36) → [PR #38](https://github.com/mouzzlii/Pakete-Scanner/pull/38). Architektur und Carrier-Verträge liegen im privaten [mouzzlii/multi-carrier-gateway](https://github.com/mouzzlii/multi-carrier-gateway). Keine neue V2-Funktion parallel in diesem Repository entwickeln. V1.x-Datenmodell, Archiv und verschlüsselte Backups nur nach gezielter Kompatibilitäts- und Migrationsprüfung in V2 weiterverwenden.
+
 # TRAKUNA – Android Scan-Zentrale
 
 <div align="center">
